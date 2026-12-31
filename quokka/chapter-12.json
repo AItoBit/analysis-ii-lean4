@@ -1,9 +1,18 @@
 [
   {
-    "label": "12.5.8",
+    "label": "Theorem 12.5.8",
     "env": "thm",
-    "content": "A family of closed subsets of a compact metric space has nonempty total intersection if every finite subfamily has nonempty intersection.",
+    "content": "Every indexed open cover of a sequentially compact subset of a metric space has a finite subcover.",
     "dependencies": [],
-    "proof_hint": "Use the open cover characterization of compactness on the family of complements."
+    "proof_hint": "Convert sequential compactness to compactness with UniformSpace.isCompact_iff_isSeqCompact, then use IsCompact.elim_finite_subcover."
+  },
+  {
+    "label": "Exercise 12.5.15",
+    "env": "thm",
+    "content": "A family of closed sets in a compact metric space has nonempty total intersection if every finite subfamily has nonempty intersection.",
+    "dependencies": [
+      "Theorem 12.5.8"
+    ],
+    "proof_hint": "Apply the finite subcover result to the complements, or use IsCompact.inter_iInter_nonempty."
   }
 ]
