@@ -384,4 +384,86 @@ theorem riemann_integrable_uniform_limit {ι : Type*} [Fintype ι] (I : Box ι)
       rw [← Real.dist_eq]
       exact (hN n hn x hx).le
 
+
+/-- Proposition 14.1.5(d): extend the restriction to the punctured set at the base point.
+For the unpunctured limit, the original value must agree whenever it was already defined. -/
+theorem within_limit_iff_continuous_extension {X Y : Type*} [MetricSpace X] [MetricSpace Y]
+    {s : Set X} {f : X → Y} {a : X} {L : Y} [DecidableEq X] :
+    Tendsto f (𝓝[s] a) (𝓝 L) ↔
+      (a ∈ s → f a = L) ∧ ContinuousWithinAt (fun x => if x = a then L else f x) (insert a s) a := by
+  let g : X → Y := fun x => if x = a then L else f x
+  have hga : g a = L := if_pos rfl
+  have hgf : ∀ x ∈ s \ {a}, g x = f x := fun x hx => if_neg hx.2
+  have hset : insert a s \ {a} = s \ {a} := by
+    ext x
+    simp only [mem_diff, mem_insert_iff, mem_singleton_iff]
+    tauto
+  have hcontinuous : ContinuousWithinAt g (insert a s) a ↔
+      Tendsto f (𝓝[s \ {a}] a) (𝓝 L) := by
+    rw [ContinuousWithinAt, hga, unpunctured_limit_iff (mem_insert a s), hset, and_iff_right hga]
+    exact ⟨fun h => h.congr' (eventually_nhdsWithin_of_forall hgf),
+      fun h => h.congr' (eventually_nhdsWithin_of_forall fun x hx => (hgf x hx).symm)⟩
+  change _ ↔ (a ∈ s → f a = L) ∧ ContinuousWithinAt g (insert a s) a
+  rw [hcontinuous]
+  by_cases ha : a ∈ s
+  · rw [unpunctured_limit_iff ha]
+    simp [ha]
+  · have hs : s \ {a} = s := by
+      ext x
+      simp only [mem_diff, mem_singleton_iff]
+      exact ⟨And.left, fun hx => ⟨hx, fun he => ha (he ▸ hx)⟩⟩
+    simp [hs, ha]
+
+/-- Example 14.2.3: pointwise convergence of the scaled identity on the real line. -/
+theorem scaled_identity_pointwise_zero (x : ℝ) :
+    Tendsto (fun n : ℕ => x / (n : ℝ)) atTop (𝓝 0) := by
+  simpa only [div_eq_mul_inv, mul_zero] using
+    (tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul x
+
+/-- Example 14.2.9: on the unit interval the scaled identity converges uniformly. -/
+theorem scaled_identity_uniform_zero :
+    TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) => x / (n : ℝ)) (fun _ => 0) atTop (Icc 0 1) := by
+  rw [uniform_convergence_iff_common_index]
+  intro ε hε
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp (scaled_identity_pointwise_zero 1) ε hε
+  refine ⟨N, fun n hn x hx => ?_⟩
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg hx.1 (Nat.cast_nonneg n))]
+  have hbound := hN n hn
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (div_nonneg zero_le_one (Nat.cast_nonneg n))] at hbound
+  exact (div_le_div_of_nonneg_right hx.2 (Nat.cast_nonneg n)).trans_lt hbound
+
+/-- Example 14.2.4: pointwise convergence of the powers on the closed unit interval. -/
+theorem unit_interval_powers_pointwise (x : ℝ) (hx : x ∈ Icc 0 1) :
+    Tendsto (fun n : ℕ => x ^ n) atTop (𝓝 (if x = 1 then 1 else 0)) := by
+  by_cases he : x = 1
+  · subst x
+    simp
+  · simpa only [if_neg he] using tendsto_pow_atTop_nhds_zero_of_lt_one hx.1 (lt_of_le_of_ne hx.2 he)
+
+/-- Example 14.2.5: the limits of the powers at the endpoint differ from the
+within-set limit of their pointwise limit. -/
+theorem unit_interval_powers_iterated_limits :
+    (∀ n : ℕ, Tendsto (fun x : ℝ => x ^ n) (𝓝[Ico 0 1] 1) (𝓝 1)) ∧
+      Tendsto (fun x : ℝ => if x = 1 then (1 : ℝ) else 0) (𝓝[Ico 0 1] 1) (𝓝 0) := by
+  constructor
+  · intro n
+    simpa only [ContinuousWithinAt, one_pow] using (continuous_pow n).continuousWithinAt (s := Ico (0 : ℝ) 1) (x := 1)
+  · exact tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun x hx => (if_neg hx.2.ne).symm)
+
+/-- Example 14.2.4 and Exercise 14.2.2: the endpoint jump prevents uniform convergence. -/
+theorem unit_interval_powers_not_uniform :
+    ¬ TendstoUniformlyOn (fun (n : ℕ) (x : ℝ) => x ^ n)
+      (fun x => if x = 1 then 1 else 0) atTop (Icc 0 1) := by
+  intro hu
+  have hc := hu.continuousOn (Eventually.of_forall fun n => (continuous_pow n).continuousOn)
+  have ht := (hc 1 (by norm_num : (1 : ℝ) ∈ Icc 0 1)).mono
+    (show Ico (0 : ℝ) 1 ⊆ Icc 0 1 from fun _ hx => ⟨hx.1, hx.2.le⟩)
+  have hlim : Tendsto (fun x : ℝ => if x = 1 then (1 : ℝ) else 0) (𝓝[Ico 0 1] 1) (𝓝 1) := by
+    simpa only [ContinuousWithinAt, if_pos (show (1 : ℝ) = 1 from rfl)] using ht
+  have ha : (1 : ℝ) ∈ closure (Ico 0 1) := by
+    rw [closure_Ico (by norm_num : (0 : ℝ) ≠ 1)]
+    norm_num
+  have he := within_limit_unique ha hlim unit_interval_powers_iterated_limits.2
+  exact one_ne_zero he
+
 end AnalysisII.Chapter14
