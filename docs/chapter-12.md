@@ -28,7 +28,7 @@ Source: Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, printed pages 3
 | 12.2.1–4 | `discrete_clopen` and the ensuing interior and boundary identities, the results for 12.2.10 and 12.2.15 above, `open_ball_subset_closed`, `real_open_ball_ne_closed` |
 | 12.3.1 | `relative_closed_iff` |
 | 12.4.1–7 | `subsequence_preserves_limit`, `sequence_limit_point_iff_subseq`, `convergent_is_cauchy`, `cauchy_tendsto_of_subseq`, `sequence_limit_point_adherent`, `range_adherent_not_sequence_limit`, `cauchy_limit_point_unique`, `complete_subtype_closed`, `closed_subtype_complete` |
-| 12.4.8 | `formalLimit`, `formalLimit_eq_iff`, `tendsto_dist_formalLimit`, `completion_is_complete_dense_isometry`, `formalLimit_surjective`, `formalLimit_agrees` |
+| 12.4.8 | `formalLimit`, `formalLimit_eq_iff`, `tendsto_dist_formalLimit`, `completion_is_complete_dense_isometry`, `formalLimit_surjective`, `formalLimit_agrees`, `SequenceCompletion`, `tendsto_sequenceCompletion_dist`, `sequenceCompletionCoe_isometry`, `sequenceCompletionCoe_dense` |
 | 12.5.1–5 | `real_bounded_iff_subset_interval`, `compact_set_properties`, `finite_lp_heine_borel`, `continuous_image_open_counterexample`, `continuous_image_closed_counterexample` |
 | 12.5.6–10 | `nested_compacts_nonempty`, the results for 12.5.10 above, `unit_vectors_closed_bounded_not_compact`, `compact_iff_every_seq_has_limit_point`, `totally_bounded_compact_criteria` |
 | 12.5.11–15 | `compact_iff_finite_subcover`, completeness of `DiscreteMetric`, `discrete_compact_iff_finite`, `compact_rectangle`, `compact_has_closest_point`, `compact_finite_intersection`, `finite_intersection_noncompact_counterexample` |
@@ -37,7 +37,7 @@ Source: Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, printed pages 3
 
 - Sequences start at zero. Subsets of metric spaces carry Mathlib's inherited metric.
 - The compactness and completeness equivalences connect Mathlib's filter and open-cover definitions to the sequential definitions in the source.
-- In Exercise 12.4.8, the representative relation and its metric are characterized by the map into Mathlib's existing completion.
+- Exercise 12.4.8 constructs the quotient of Cauchy representatives under vanishing termwise distance. The quotient distance agrees with the limit of termwise distances. The proof equips the quotient with a complete metric by identifying it isometrically with Mathlib's completion.
 - The rectangle in Exercise 12.5.13 uses the usual product topology, with the max metric on pairs.
 - Informal motivating examples, including spherical geodesics and shortest paths, and some illustrative computations and remarks do not yet have dedicated declarations.
 
