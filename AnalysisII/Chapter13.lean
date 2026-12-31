@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Normed.Lp.ProdLp
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.Connected.Clopen
 import Mathlib.Topology.Instances.Real.Lemmas
@@ -502,5 +503,31 @@ theorem preconnected_iff_no_relative_separation {A : Type*} [TopologicalSpace A]
     IsPreconnected s ↔
       ∀ u v, IsOpen u → IsOpen v → s ⊆ u ∪ v → s ∩ (u ∩ v) = ∅ → s ⊆ u ∨ s ⊆ v :=
   isPreconnected_iff_subset_of_disjoint
+
+
+/-- Exercise 13.2.8. The sum metric on a product induces the product topology. -/
+theorem sum_metric_product :
+    (∀ a b : WithLp 1 (X × Y), dist a b = dist a.fst b.fst + dist a.snd b.snd) ∧
+      Continuous (WithLp.equiv 1 (X × Y)) ∧ Continuous (WithLp.equiv 1 (X × Y)).symm := by
+  refine ⟨fun a b => ?_, WithLp.prod_continuous_equiv _ _ _, WithLp.prod_continuous_equiv_symm _ _ _⟩
+  simpa using WithLp.prod_dist_eq_add (p := 1) (by simp) a b
+
+/-- Exercise 13.3.6. Even positive nonvanishing denominators do not in
+general preserve uniform continuity under division. -/
+theorem reciprocal_not_uniform_on_positive_reals :
+    ¬ UniformContinuousOn (fun x : ℝ => 1 / x) (Ioi 0) := by
+  intro h
+  obtain ⟨δ, hδ, hbound⟩ := Metric.uniformContinuousOn_iff.mp h 1 zero_lt_one
+  let x := min (δ / 2) (1 / 4 : ℝ)
+  have hx : 0 < x := lt_min (half_pos hδ) (by norm_num)
+  have hsmall : x ≤ 1 / 4 := min_le_right _ _
+  have hxδ : x < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
+  have hdist : dist (2 * x) x < δ := by
+    rwa [Real.dist_eq, show 2 * x - x = x by ring, abs_of_pos hx]
+  have hi := hbound (2 * x) (by exact mul_pos (by norm_num) hx) x hx hdist
+  rw [dist_comm, Real.dist_eq, show 1 / x - 1 / (2 * x) = 1 / (2 * x) by
+    field_simp [hx.ne']; ring, abs_of_pos (by positivity)] at hi
+  have hh := (div_lt_iff₀ (show 0 < 2 * x by positivity)).mp hi
+  linarith
 
 end AnalysisII.Chapter13

@@ -13,10 +13,10 @@ Lean uses Mathlib's standard metric, uniform-space, and topology structures.
 
 The primary module covers Exercises 13.1.1–7 (including counterexamples for composition and domain restriction), 13.2.1–5, 13.2.7 and 13.2.10–11, 13.3.1–5 (the affirmative implications) and the addition and subtraction part of 13.3.6, 13.4.1–10 (including the counterexample in 13.4.8), and parts of 13.5.2, 13.5.4, 13.5.10, 13.5.14–17.
 
-The follow-up proves Exercise 13.2.6 in Euclidean space, gives the square and multiplication counterexamples to uniform continuity, proves closure under absolute value, scalar multiplication, maximum and minimum, and formalizes the clopen and relative-separation characterizations.
+The follow-up proves Exercise 13.2.6 in Euclidean space, gives the square and multiplication counterexamples to uniform continuity, proves closure under absolute value, scalar multiplication, maximum and minimum, formalizes the clopen and relative-separation characterizations, proves that the sum metric induces the product topology (13.2.8), and supplies the quotient counterexample in 13.3.6.
 
 ## Scope still open
 
-Remaining details include the sum-metric construction in 13.2.8, the iterated real limsup and liminf statements in 13.2.9, the quotient counterexample in 13.3.6, examples for the connectedness definitions, and the unlisted parts of the optional topology exercises. The topology subsection uses Mathlib definitions for the relevant structures.
+Remaining details include the iterated real limsup and liminf statements in 13.2.9, examples for the connectedness definitions, and the unlisted parts of the optional topology exercises. The topology subsection uses Mathlib definitions for the relevant structures.
 
 The printed 13.5.6 and 13.5.7 require correction: infinite cofinite and uncountable cocountable spaces are not Hausdorff. The Lean theorem proves this for the infinite cofinite space. The unrestricted compact-to-sequentially-compact assertion in 13.5.9 is false. A compact metric space does satisfy the sequential assertion. In 13.5.5, intervals with endpoints in the space do not alone give neighborhoods of a least or greatest element; the standard order topology includes the corresponding rays.
