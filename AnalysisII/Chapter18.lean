@@ -148,6 +148,47 @@ theorem open_set_union_rational_boxes {U : Set (ι → ℝ)} (hU : IsOpen U) :
     exact mem_iUnion.mpr ⟨⟨(a, b), hsub⟩, mem_pi.mpr fun i _ => ⟨ha₂ i, hb₁ i⟩⟩
   · exact fun hx => by obtain ⟨ab, hab⟩ := mem_iUnion.mp hx; exact ab.2 hab
 
+/-- Definition 18.2.3. One term of a countable box cover. Empty terms
+allow finite covers, including in dimension zero. -/
+def OpenBoxCoverTerm (ι : Type*) := Option ((ι → ℝ) × (ι → ℝ))
+
+private def coverTermSet (t : OpenBoxCoverTerm ι) : Set (ι → ℝ) :=
+  t.elim ∅ fun p => openBox p.1 p.2
+
+private noncomputable def coverTermVolume (t : OpenBoxCoverTerm ι) : ℝ≥0∞ :=
+  t.elim 0 fun p => ∏ i, ENNReal.ofReal (p.2 i - p.1 i)
+
+private theorem coverTermVolume_eq_volume (t : OpenBoxCoverTerm ι) :
+    volume (coverTermSet t) = coverTermVolume t := by
+  cases t with
+  | none => exact measure_empty
+  | some p => exact outer_volume_open_box p.1 p.2
+
+/-- Definition 18.2.3. The infimum of total volumes of countable open-box covers. -/
+noncomputable def openBoxCoverInf (s : Set (ι → ℝ)) : ℝ≥0∞ :=
+  ⨅ c : {c : ℕ → OpenBoxCoverTerm ι // s ⊆ ⋃ n, coverTermSet (c n)},
+    ∑' n, coverTermVolume (c.val n)
+
+/-- Countable subadditivity gives one direction of the comparison with volume. -/
+theorem volume_le_openBoxCoverInf (s : Set (ι → ℝ)) :
+    volume s ≤ openBoxCoverInf s := by
+  refine le_iInf fun c => (measure_mono c.property).trans ?_
+  simpa only [coverTermVolume_eq_volume] using
+    (measure_iUnion_le (μ := (volume : Measure (ι → ℝ))) (fun n => coverTermSet (c.val n)))
+
+/-- The box-cover definition gives the volume of every open box. -/
+theorem openBoxCoverInf_openBox (a b : ι → ℝ) :
+    openBoxCoverInf (openBox a b) = volume (openBox a b) := by
+  refine le_antisymm ?_ (volume_le_openBoxCoverInf _)
+  let c : ℕ → OpenBoxCoverTerm ι := fun n => if n = 0 then some (a, b) else none
+  have hc : openBox a b ⊆ ⋃ n, coverTermSet (c n) := fun x hx =>
+    mem_iUnion.mpr ⟨0, by simpa [c, coverTermSet] using hx⟩
+  refine (iInf_le _ ⟨c, hc⟩).trans ?_
+  rw [tsum_eq_single 0]
+  · exact le_of_eq (coverTermVolume_eq_volume (some (a, b))).symm
+  · intro n hn
+    simp [c, hn, coverTermVolume]
+
 end Boxes
 
 section OuterMeasure
