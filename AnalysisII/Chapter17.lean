@@ -1,3 +1,5 @@
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Topology.MetricSpace.Contracting
@@ -334,5 +336,78 @@ theorem small_lipschitz_perturbation [CompleteSpace E] {r : ℝ} (hr : 0 < r)
     have hz : T z = z := hT.fixedPoint_isFixedPt
     have hz' : y - g z = (z : E) := congrArg Subtype.val hz
     exact ⟨z, hC z, (sub_eq_iff_eq_add.mp hz').symm⟩
+
+
+/-- Exercise 17.6.1: a uniform derivative bound controls the Lipschitz
+constant on a closed interval. -/
+theorem derivative_bound_lipschitz_on_interval {a b : ℝ} {K : ℝ≥0} {f d : ℝ → ℝ}
+    (hd : ∀ x ∈ Icc a b, HasDerivWithinAt f (d x) (Icc a b) x)
+    (hK : ∀ x ∈ Icc a b, ‖d x‖₊ ≤ K) :
+    LipschitzOnWith K f (Icc a b) :=
+  (convex_Icc a b).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hd hK
+
+/-- Exercise 17.6.2: a local Lipschitz bound controls the derivative
+at every interior point of the interval. -/
+theorem lipschitz_on_interval_derivative_bound {a b x : ℝ} {K : ℝ≥0}
+    {f : ℝ → ℝ} (h : LipschitzOnWith K f (Icc a b)) (hx : x ∈ Ioo a b) :
+    ‖deriv f x‖ ≤ K :=
+  norm_deriv_le_of_lipschitzOn (Icc_mem_nhds hx.1 hx.2) h
+
+/-- Exercise 17.6.4: half the absolute value is a strict contraction
+even though it is not differentiable at zero. -/
+theorem strict_contraction_nondifferentiable :
+    ∃ f : ℝ → ℝ, ContractingWith (1 / 2 : ℝ≥0) f ∧ ¬ DifferentiableAt ℝ f 0 := by
+  let f : ℝ → ℝ := fun x => |x| / 2
+  refine ⟨f, ⟨(div_lt_iff₀ (by norm_num : (0 : ℝ≥0) < 2)).mpr (by norm_num),
+    LipschitzWith.of_dist_le_mul fun x y => ?_⟩, ?_⟩
+  · rw [Real.dist_eq, Real.dist_eq]
+    change abs (|x| / 2 - |y| / 2) ≤ ((1 / 2 : ℝ≥0) : ℝ) * |x - y|
+    rw [← sub_div, abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    push_cast
+    linarith [abs_abs_sub_abs_le_abs_sub x y]
+  · intro hd
+    apply not_differentiableAt_abs_zero
+    have hh := hd.const_mul (2 : ℝ)
+    convert hh using 1
+    ext x
+    change |x| = 2 * (|x| / 2)
+    ring
+
+
+/-- The function in Exercise 17.3.3, using Lean's totalized division at the origin. -/
+noncomputable def directionalCounterexample (p : ℝ × ℝ) : ℝ :=
+  p.1 ^ 3 / (p.1 ^ 2 + p.2 ^ 2)
+
+/-- Exercise 17.3.3. The derivative of every line restriction at zero exists. -/
+theorem directionalCounterexample_line (v : ℝ × ℝ) :
+    HasDerivAt (fun t : ℝ => directionalCounterexample (t • v))
+      (directionalCounterexample v) 0 := by
+  have he (t : ℝ) : directionalCounterexample (t • v) = t * directionalCounterexample v := by
+    change (t * v.1) ^ 3 / ((t * v.1) ^ 2 + (t * v.2) ^ 2) =
+      t * (v.1 ^ 3 / (v.1 ^ 2 + v.2 ^ 2))
+    by_cases ht : t = 0
+    · simp [ht]
+    by_cases hv : v.1 ^ 2 + v.2 ^ 2 = 0
+    · rw [show (t * v.1) ^ 2 + (t * v.2) ^ 2 = t ^ 2 * (v.1 ^ 2 + v.2 ^ 2) by ring]
+      simp [hv]
+    · rw [show (t * v.1) ^ 2 + (t * v.2) ^ 2 = t ^ 2 * (v.1 ^ 2 + v.2 ^ 2) by ring]
+      field_simp [ht, hv]
+      ring
+  simpa only [he, id_eq, mul_comm, one_mul, mul_one] using ((hasDerivAt_id (0 : ℝ)).const_mul (directionalCounterexample v))
+
+/-- Exercise 17.3.3. The line derivatives fail additivity, so there is no
+Fréchet derivative at zero. -/
+theorem directionalCounterexample_not_differentiable :
+    ¬ DifferentiableAt ℝ directionalCounterexample (0 : ℝ × ℝ) := by
+  intro hd
+  let L := fderiv ℝ directionalCounterexample (0 : ℝ × ℝ)
+  have he (v : ℝ × ℝ) : L v = directionalCounterexample v := by
+    have hl := derivative_along_line hd.hasFDerivAt v
+    exact (by simpa only [zero_add] using hl :
+      HasDerivAt (fun t : ℝ => directionalCounterexample (t • v)) (L v) 0).unique
+        (directionalCounterexample_line v)
+  have ha := map_add L (1, 0) (0, 1)
+  simp only [he] at ha
+  norm_num [directionalCounterexample] at ha
 
 end AnalysisII.Chapter17

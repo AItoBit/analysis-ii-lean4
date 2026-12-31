@@ -17,6 +17,8 @@ Exercises addressed include 17.1.3–4, 17.2.1–2, 17.3.1, 17.3.4 (including th
 
 The implicit graph construction assumes a continuous linear equivalence for the second partial derivative. For a real-valued scalar second coordinate, the source's nonzero partial derivative provides such an equivalence by multiplication. The proof gives the local graph in neighborhood-filter form, with derivative `-B⁻¹ ∘ A`.
 
-The sufficient criterion based on continuous coordinate partial derivatives (17.3.8), the explicit counterexamples in 17.3.3, 17.5.1 and 17.7.1, and exercises not listed above remain open in this PR. Illustrative computations and the construction of the underlying vector-space structures are represented only where they are used by the named results.
+The sufficient criterion based on continuous coordinate partial derivatives (17.3.8), the explicit counterexamples in 17.5.1 and 17.7.1, and exercises not listed above remain open in this PR. Illustrative computations and the construction of the underlying vector-space structures are represented only where they are used by the named results.
 
 The PDF was submitted to Quokka for extraction. Quokka's generated proofs, when available, need their own source alignment and local Lean verification.
+
+The follow-up proves the derivative-to-Lipschitz bound on a closed interval and its converse at interior points. It also gives half the absolute value as a strict contraction that is nondifferentiable at zero. Exercise 17.3.3 gives the textbook function with all line derivatives at the origin and no Fréchet derivative, since its line derivatives are not additive. The continuous-partials criterion and the other inventory gaps remain open.
