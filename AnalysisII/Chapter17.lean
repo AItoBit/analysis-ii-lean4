@@ -335,4 +335,40 @@ theorem small_lipschitz_perturbation [CompleteSpace E] {r : ℝ} (hr : 0 < r)
     have hz' : y - g z = (z : E) := congrArg Subtype.val hz
     exact ⟨z, hC z, (sub_eq_iff_eq_add.mp hz').symm⟩
 
+
+/-- Exercise 17.6.1: a uniform derivative bound controls the Lipschitz
+constant on a closed interval. -/
+theorem derivative_bound_lipschitz_on_interval {a b : ℝ} {K : ℝ≥0} {f d : ℝ → ℝ}
+    (hd : ∀ x ∈ Icc a b, HasDerivWithinAt f (d x) (Icc a b) x)
+    (hK : ∀ x ∈ Icc a b, ‖d x‖₊ ≤ K) :
+    LipschitzOnWith K f (Icc a b) :=
+  (convex_Icc a b).lipschitzOnWith_of_nnnorm_hasDerivWithin_le hd hK
+
+/-- Exercise 17.6.2: a local Lipschitz bound controls the derivative
+at every interior point of the interval. -/
+theorem lipschitz_on_interval_derivative_bound {a b x : ℝ} {K : ℝ≥0}
+    {f : ℝ → ℝ} (h : LipschitzOnWith K f (Icc a b)) (hx : x ∈ Ioo a b) :
+    ‖deriv f x‖ ≤ K :=
+  norm_deriv_le_of_lipschitzOn (Icc_mem_nhds hx.1 hx.2) h
+
+/-- Exercise 17.6.4: half the absolute value is a strict contraction
+even though it is not differentiable at zero. -/
+theorem strict_contraction_nondifferentiable :
+    ∃ f : ℝ → ℝ, ContractingWith (1 / 2 : ℝ≥0) f ∧ ¬ DifferentiableAt ℝ f 0 := by
+  let f : ℝ → ℝ := fun x => |x| / 2
+  refine ⟨f, ⟨(div_lt_iff₀ (by norm_num : (0 : ℝ≥0) < 2)).mpr (by norm_num),
+    LipschitzWith.of_dist_le_mul fun x y => ?_⟩, ?_⟩
+  · rw [Real.dist_eq, Real.dist_eq]
+    change abs (|x| / 2 - |y| / 2) ≤ ((1 / 2 : ℝ≥0) : ℝ) * |x - y|
+    rw [← sub_div, abs_div, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+    push_cast
+    linarith [abs_abs_sub_abs_le_abs_sub x y]
+  · intro hd
+    apply not_differentiableAt_abs_zero
+    have hh := hd.const_mul (2 : ℝ)
+    convert hh using 1
+    ext x
+    change |x| = 2 * (|x| / 2)
+    ring
+
 end AnalysisII.Chapter17

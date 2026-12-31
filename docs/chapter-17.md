@@ -20,3 +20,5 @@ The implicit graph construction assumes a continuous linear equivalence for the 
 The sufficient criterion based on continuous coordinate partial derivatives (17.3.8), the explicit counterexamples in 17.3.3, 17.5.1 and 17.7.1, and exercises not listed above remain open in this PR. Illustrative computations and the construction of the underlying vector-space structures are represented only where they are used by the named results.
 
 The PDF was submitted to Quokka for extraction. Quokka's generated proofs, when available, need their own source alignment and local Lean verification.
+
+The follow-up proves the derivative-to-Lipschitz bound on a closed interval and its converse at interior points. It also gives half the absolute value as a strict contraction that is nondifferentiable at zero. The continuous-partials criterion and the other inventory gaps remain open.
