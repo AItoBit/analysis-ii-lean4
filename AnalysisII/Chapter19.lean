@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
@@ -345,5 +346,67 @@ theorem fubini_sections_and_both_orders {Y : Type*} [MeasurableSpace Y]
     (∫ z, f z ∂μ.prod ν) = (∫ y, ∫ x, f (x, y) ∂μ ∂ν) :=
   ⟨hf.prod_right_ae, hf.prod_left_ae, hf.integral_prod_left, hf.integral_prod_right,
     integral_prod f hf, integral_prod_symm f hf⟩
+
+
+/-- The moving unit bump from §19.2. The index zero gives the same
+counterexample with the initial bump on [0,1). -/
+noncomputable def movingUnitBump (n : ℕ) : ℝ → ℝ :=
+  (Ico (n : ℝ) ((n : ℝ) + 1)).indicator (fun _ => 1)
+
+private theorem movingUnitBump_integrable (n : ℕ) : Integrable (movingUnitBump n) := by
+  rw [movingUnitBump, integrable_indicator_iff measurableSet_Ico]
+  exact integrableOn_const.mpr (Or.inr measure_Ico_lt_top)
+
+theorem movingUnitBump_integral (n : ℕ) : (∫ x, movingUnitBump n x) = 1 := by
+  rw [movingUnitBump, integral_indicator_const _ measurableSet_Ico, smul_eq_mul, mul_one]
+  rw [Measure.real, Real.volume_Ico, add_sub_cancel_left, ENNReal.ofReal_one, ENNReal.toReal_one]
+
+/-- §19.2. Pointwise limits alone need not preserve the value of the integral. -/
+theorem movingUnitBump_pointwise_zero (x : ℝ) :
+    Tendsto (fun n => movingUnitBump n x) atTop (𝓝 0) := by
+  refine tendsto_const_nhds.congr' ?_
+  obtain ⟨N, hN⟩ := exists_nat_gt x
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have hx : x < (n : ℝ) := hN.trans_le (Nat.cast_le.mpr hn)
+  exact (indicator_of_not_mem (fun h => not_le_of_gt hx h.1) _).symm
+
+/-- Exercise 19.2.4. The integral of each signed difference is zero,
+although the integral of the pointwise limit of its partial sums is one. -/
+theorem signed_moving_bumps_interchange_fails :
+    let f := fun (n : ℕ) (x : ℝ) => movingUnitBump n x - movingUnitBump (n + 1) x
+    (∀ n, (∫ x, f n x) = 0) ∧
+      (∀ x, Tendsto (fun N => ∑ n ∈ Finset.range N, f n x) atTop (𝓝 (movingUnitBump 0 x))) ∧
+      (∫ x, movingUnitBump 0 x) = 1 := by
+  dsimp only
+  refine ⟨fun n => ?_, fun x => ?_, movingUnitBump_integral 0⟩
+  · rw [integral_sub (movingUnitBump_integrable n) (movingUnitBump_integrable (n + 1)),
+      movingUnitBump_integral, movingUnitBump_integral, sub_self]
+  · simp only [Finset.sum_range_sub']
+    simpa only [sub_zero] using
+      (tendsto_const_nhds (x := movingUnitBump 0 x)).sub (movingUnitBump_pointwise_zero x)
+
+
+/-- Exercise 19.2.9. A geometric bound on the nonnegative integrals gives
+pointwise convergence to zero off a measurable null set. The exercise
+uses ratio 1/4 and begins its sequence at index one. -/
+theorem geometric_lintegral_bound_null_exception {f : ℕ → X → ℝ≥0∞}
+    {r : ℝ≥0∞} (hr : r < 1) (hf : ∀ n, Measurable (f n))
+    (hbound : ∀ n, (∫⁻ x, f n x ∂μ) ≤ r ^ (n + 1)) :
+    ∃ E : Set X, MeasurableSet E ∧ μ E = 0 ∧
+      ∀ x ∉ E, Tendsto (fun n => f n x) atTop (𝓝 0) := by
+  let S : X → ℝ≥0∞ := fun x => ∑' n, f n x
+  have hS : Measurable S := Measurable.ennreal_tsum hf
+  have hint : (∫⁻ x, S x ∂μ) ≠ ∞ := by
+    change (∫⁻ x, ∑' n, f n x ∂μ) ≠ ∞
+    rw [lintegral_countable_sum hf]
+    refine ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hbound)
+    rw [ENNReal.tsum_geometric_add_one]
+    exact ENNReal.mul_ne_top (hr.trans ENNReal.one_lt_top).ne
+      (ENNReal.inv_ne_top.mpr (tsub_pos_of_lt hr).ne')
+  let E := S ⁻¹' {∞}
+  refine ⟨E, hS (measurableSet_singleton ∞), ?_, fun x hx => ?_⟩
+  · have ha : ∀ᵐ x ∂μ, S x ≠ ∞ := (ae_lt_top hS hint).mono fun _ h => h.ne
+    simpa only [E, Set.preimage, mem_singleton_iff, not_not] using (ae_iff.mp ha)
+  · exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hx
 
 end AnalysisII.Chapter19

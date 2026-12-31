@@ -16,7 +16,9 @@ The numbering follows Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, p
 | --- | --- |
 | 19.1.1–3 | Linear operations, fiber expansion, and approximation. |
 | 19.2.1–3, 19.2.5–6 | Integral properties, superadditivity, exchanging the sum, almost-everywhere finiteness, and Borel–Cantelli. |
-| 19.2.4, 19.2.7–9 | The signed telescoping example, rational approximation estimates, and the exceptional-set estimate remain open here. |
+| 19.2.4 | Moving unit bumps have integral one and pointwise limit zero. The signed differences telescope to the initial bump, while each difference has integral zero. |
+| 19.2.7–8 | The rational approximation estimates remain open. |
+| 19.2.9 | A geometric bound on the nonnegative integrals implies pointwise convergence to zero off a measurable null set. |
 | 19.2.10 | Egorov on finite measure spaces and a counterexample to its unrestricted real-line formulation. Indicators of `[n, ∞)` converge pointwise to zero. Uniform convergence off an exceptional set would force that set to contain a ray of infinite length. |
 | 19.2.11 | The diagonal indicator has sum one in every row and tends to zero down every column. |
 | 19.3.1–3 | The absolute-integral bound, the signed integral laws, and almost-everywhere equality of ordered functions with equal integrals. |
