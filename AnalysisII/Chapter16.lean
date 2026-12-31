@@ -408,4 +408,37 @@ theorem periodicConvolution_fourierCoeff [Fact (0 < T)] (f g : C(AddCircle T, �
       ac_rfl
     _ = _ := integral_convolution L hf hg
 
+
+/-- §16.3.6. A finite trigonometric polynomial has exactly its specified
+coefficients on its support, and zero coefficients outside it. -/
+theorem continuous_trig_polynomial_coefficients [Fact (0 < T)]
+    (a : ℤ → ℂ) (s : Finset ℤ) (k : ℤ) :
+    fourierCoeff (⇑(∑ j ∈ s, a j • fourier (T := T) j : C(AddCircle T, ℂ))) k =
+      if k ∈ s then a k else 0 := by
+  rw [circle_coefficient_inner, circleInner_eq_L2_inner]
+  simp only [circleToL2, map_sum, map_smul]
+  change ⟪fourierLp (T := T) 2 k, ∑ j ∈ s, a j • fourierLp (T := T) 2 j⟫_ℂ = _
+  by_cases hk : k ∈ s
+  · rw [if_pos hk]
+    exact finite_fourier_coefficient a s hk
+  · rw [if_neg hk, inner_sum]
+    refine Finset.sum_eq_zero fun j hj => ?_
+    have hkj : k ≠ j := fun he => hk (he ▸ hj)
+    rw [inner_smul_right, orthonormal_iff_ite.mp (characters_orthonormal (T := T)),
+      if_neg hkj, mul_zero]
+
+/-- §16.4.4. Convolution against a finite trigonometric polynomial multiplies
+each coefficient by the matching Fourier coefficient of the other factor. -/
+theorem periodicConvolution_trig_polynomial [Fact (0 < T)]
+    (f : C(AddCircle T, ℂ)) (a : ℤ → ℂ) (s : Finset ℤ) (x : AddCircle T) :
+    periodicConvolution f (∑ j ∈ s, a j • fourier j) x =
+      ∑ j ∈ s, (a j * fourierCoeff f j) * fourier j x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [periodicConvolution_apply]
+  | insert j s hj ih =>
+    rw [Finset.sum_insert hj, Finset.sum_insert hj, periodicConvolution_add_right,
+      Pi.add_apply, periodicConvolution_smul_right, Pi.smul_apply,
+      periodicConvolution_character, ih, smul_eq_mul, mul_assoc]
+
 end AnalysisII.Chapter16
