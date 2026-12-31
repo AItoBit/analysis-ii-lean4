@@ -50,7 +50,7 @@ Source: Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, printed pages 3
 - The compactness and completeness equivalences connect Mathlib's filter and open-cover definitions to the sequential definitions in the source.
 - Exercise 12.4.8 constructs the quotient of Cauchy representatives under vanishing termwise distance. The quotient distance agrees with the limit of termwise distances. The proof equips the quotient with a complete metric by identifying it isometrically with Mathlib's completion.
 - Exercise 12.5.13 is stated both for the max-metric product and for the Euclidean metric on two coordinates.
-- The shortest-walk example uses a connected undirected graph. The exact decimal truncations of π are Cauchy in the rationals, converge to π in the reals, and have no rational limit. The spherical intrinsic distance, the horizontal segment in Example 12.3.1, and some illustrative computations and remarks remain open.
+- The shortest-walk example uses a connected undirected graph. The exact decimal truncations of π are Cauchy in the rationals, converge to π in the reals, and have no rational limit. The spherical intrinsic distance, and some illustrative computations and remarks remain open. Example 12.3.1 is covered by `horizontal_segment_relative_open`.
 
 ## Quokka
 
