@@ -388,4 +388,27 @@ theorem full_area_empty_interior :
     exact Set.Subset.antisymm ((interior_mono (diff_subset_compl _ _)).trans (by rw [hd.interior_compl]))
       (empty_subset _)
 
+
+/-- Definition 18.5.9: rational upper thresholds generate extended-real
+measurability, with both infinite values included. -/
+theorem measurable_ereal_iff_rational_upper_rays {X : Type*} [MeasurableSpace X] {f : X → EReal} :
+    Measurable f ↔ ∀ r : ℚ, MeasurableSet (f ⁻¹' Ioi ((r : ℝ) : EReal)) := by
+  refine ⟨fun h _ => h measurableSet_Ioi, fun h => measurable_of_Ioi fun a => ?_⟩
+  have he : f ⁻¹' Ioi a =
+      ⋃ r : {r : ℚ // a < ((r : ℝ) : EReal)}, f ⁻¹' Ioi ((r.1 : ℝ) : EReal) := by
+    ext x
+    simp only [mem_preimage, mem_Ioi, mem_iUnion]
+    refine ⟨fun hx => ?_, fun ⟨r, hr⟩ => r.2.trans hr⟩
+    obtain ⟨r, har, hrx⟩ := EReal.exists_rat_btwn_of_lt hx
+    exact ⟨⟨r, har⟩, hrx⟩
+  rw [he]
+  exact MeasurableSet.iUnion fun r => h r.1
+
+/-- Definition 18.5.9: the book's finite-real upper-threshold criterion
+for extended-real-valued functions. -/
+theorem measurable_ereal_iff_real_upper_rays {X : Type*} [MeasurableSpace X] {f : X → EReal} :
+    Measurable f ↔ ∀ a : ℝ, MeasurableSet (f ⁻¹' Ioi (a : EReal)) :=
+  ⟨fun h _ => h measurableSet_Ioi,
+    fun h => measurable_ereal_iff_rational_upper_rays.mpr fun r => h (r : ℝ)⟩
+
 end AnalysisII.Chapter18
