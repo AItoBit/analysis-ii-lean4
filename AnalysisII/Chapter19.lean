@@ -1,3 +1,4 @@
+import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -408,5 +409,70 @@ theorem geometric_lintegral_bound_null_exception {f : ℕ → X → ℝ≥0∞}
   · have ha : ∀ᵐ x ∂μ, S x ≠ ∞ := (ae_lt_top hS hint).mono fun _ h => h.ne
     simpa only [E, Set.preimage, mem_singleton_iff, not_not] using (ae_iff.mp ha)
   · exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hx
+
+
+/-- Definition 19.3.5. Take the infimum over integrable measurable pointwise majorants. -/
+noncomputable def upperLebesgueIntegral (μ : Measure X) (f : X → ℝ) : EReal :=
+  ⨅ g : {g : X → ℝ // Measurable g ∧ Integrable g μ ∧ ∀ x, f x ≤ g x},
+    ((∫ x, g.val x ∂μ : ℝ) : EReal)
+
+/-- Definition 19.3.5. Take the supremum over integrable measurable pointwise minorants. -/
+noncomputable def lowerLebesgueIntegral (μ : Measure X) (f : X → ℝ) : EReal :=
+  ⨆ g : {g : X → ℝ // Measurable g ∧ Integrable g μ ∧ ∀ x, g x ≤ f x},
+    ((∫ x, g.val x ∂μ : ℝ) : EReal)
+
+theorem lowerLebesgueIntegral_le_upper (f : X → ℝ) :
+    lowerLebesgueIntegral μ f ≤ upperLebesgueIntegral μ f :=
+  iSup_le fun l => le_iInf fun u => EReal.coe_le_coe_iff.mpr
+    (integral_mono l.property.2.1 u.property.2.1 fun x =>
+      (l.property.2.2 x).trans (u.property.2.2 x))
+
+theorem lebesgueIntegral_eq_extrema_of_measurable_integrable {f : X → ℝ}
+    (hm : Measurable f) (hi : Integrable f μ) :
+    lowerLebesgueIntegral μ f = (∫ x, f x ∂μ : ℝ) ∧
+      upperLebesgueIntegral μ f = (∫ x, f x ∂μ : ℝ) := by
+  have hw : Measurable f ∧ Integrable f μ ∧ ∀ x, f x ≤ f x :=
+    ⟨hm, hi, fun _ => le_rfl⟩
+  have hl : (∫ x, f x ∂μ : ℝ) ≤ lowerLebesgueIntegral μ f :=
+    le_iSup (fun g : {g : X → ℝ // Measurable g ∧ Integrable g μ ∧ ∀ x, g x ≤ f x} =>
+      ((∫ x, g.val x ∂μ : ℝ) : EReal)) ⟨f, hw⟩
+  have hu : upperLebesgueIntegral μ f ≤ (∫ x, f x ∂μ : ℝ) :=
+    iInf_le (fun g : {g : X → ℝ // Measurable g ∧ Integrable g μ ∧ ∀ x, f x ≤ g x} =>
+      ((∫ x, g.val x ∂μ : ℝ) : EReal)) ⟨f, hw⟩
+  have h := lowerLebesgueIntegral_le_upper (μ := μ) f
+  exact ⟨le_antisymm (h.trans hu) hl, le_antisymm hu (hl.trans h)⟩
+
+/-- Lemma 19.3.6. A common finite upper and lower value gives absolute
+integrability and identifies the integral. The initial function can be arbitrary. -/
+theorem integrable_of_equal_finite_lebesgue_extrema {f : X → ℝ} {r : ℝ}
+    (hl : lowerLebesgueIntegral μ f = r) (hu : upperLebesgueIntegral μ f = r) :
+    Integrable f μ ∧ (∫ x, f x ∂μ) = r := by
+  have hl' (n : ℕ) : ∃ a : X → ℝ, Measurable a ∧ Integrable a μ ∧
+      (∀ x, a x ≤ f x) ∧ r - 1 / ((n : ℝ) + 1) < ∫ x, a x ∂μ := by
+    have hc : ((r - 1 / ((n : ℝ) + 1) : ℝ) : EReal) < lowerLebesgueIntegral μ f := by
+      rw [hl, EReal.coe_lt_coe_iff]
+      exact sub_lt_self _ (by positivity)
+    obtain ⟨l, h⟩ := lt_iSup_iff.mp hc
+    exact ⟨l.val, l.property.1, l.property.2.1, l.property.2.2, EReal.coe_lt_coe_iff.mp h⟩
+  have hu' (n : ℕ) : ∃ b : X → ℝ, Measurable b ∧ Integrable b μ ∧
+      (∀ x, f x ≤ b x) ∧ (∫ x, b x ∂μ) < r + 1 / ((n : ℝ) + 1) := by
+    have hc : upperLebesgueIntegral μ f < ((r + 1 / ((n : ℝ) + 1) : ℝ) : EReal) := by
+      rw [hu, EReal.coe_lt_coe_iff]
+      exact lt_add_of_pos_right _ (by positivity)
+    obtain ⟨u, h⟩ := iInf_lt_iff.mp hc
+    exact ⟨u.val, u.property.1, u.property.2.1, u.property.2.2, EReal.coe_lt_coe_iff.mp h⟩
+  choose a ha hia hal hva using hl'
+  choose b hb hib hbu hvb using hu'
+  have hf := integrable_of_squeezing_approximations hia hib ha hb hal hbu (by
+    intro ε hε
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt (half_pos hε)
+    exact ⟨n, by linarith [hva n, hvb n]⟩)
+  refine ⟨hf, le_antisymm ?_ ?_⟩
+  · have hm : ((∫ x, f x ∂μ : ℝ) : EReal) ≤ upperLebesgueIntegral μ f :=
+      le_iInf fun u => EReal.coe_le_coe_iff.mpr (integral_mono hf u.property.2.1 u.property.2.2)
+    exact EReal.coe_le_coe_iff.mp (hm.trans_eq hu)
+  · have hm : lowerLebesgueIntegral μ f ≤ ((∫ x, f x ∂μ : ℝ) : EReal) :=
+      iSup_le fun l => EReal.coe_le_coe_iff.mpr (integral_mono l.property.2.1 hf l.property.2.2)
+    exact EReal.coe_le_coe_iff.mp (hl.symm.le.trans hm)
 
 end AnalysisII.Chapter19
