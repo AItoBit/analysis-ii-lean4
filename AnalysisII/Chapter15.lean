@@ -1,3 +1,6 @@
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -424,5 +427,85 @@ theorem complex_exp_series_absolute (z : ℂ) :
 /-- Exercise 15.6.16. The addition law for the complex exponential. -/
 theorem complex_exp_add (z w : ℂ) : Complex.exp (z + w) = Complex.exp z * Complex.exp w :=
   Complex.exp_add z w
+
+
+/-- Exercise 15.5.8: positive exponential growth dominates real powers. -/
+theorem exponential_over_power_tendsto_atTop (m : ℝ) :
+    Tendsto (fun x : ℝ => Real.exp x / x ^ m) atTop atTop :=
+  tendsto_exp_div_rpow_atTop m
+
+/-- Exercise 15.5.10: real exponentiation is jointly continuous for positive bases. -/
+theorem real_power_joint_continuity :
+    ContinuousOn (fun p : ℝ × ℝ => p.1 ^ p.2) {p | 0 < p.1} :=
+  fun p hp => (Real.continuousAt_rpow_of_ne p (ne_of_gt hp)).continuousWithinAt
+
+/-- Theorem 15.7.4: π is the least strictly positive zero of sine. -/
+theorem pi_least_positive_sine_zero :
+    IsLeast {x : ℝ | 0 < x ∧ Real.sin x = 0} Real.pi := by
+  refine ⟨⟨Real.pi_pos, Real.sin_pi⟩, fun x hx => le_of_not_gt fun h => ?_⟩
+  exact (Real.sin_pos_of_pos_of_lt_pi hx.1 h).ne' hx.2
+
+/-- Exercise 15.7.5: positive polar coordinates determine the radius
+and determine the angle up to an integer multiple of 2π. -/
+theorem polar_eq_implies_radius_and_angle {r s θ α : ℝ} (hr : 0 < r) (hs : 0 < s)
+    (h : (r : ℂ) * Complex.exp (θ * Complex.I) = s * Complex.exp (α * Complex.I)) :
+    r = s ∧ ∃ k : ℤ, θ = α + 2 * Real.pi * k := by
+  have hrs : r = s := by
+    simpa only [norm_mul, Complex.norm_of_nonneg hr.le, Complex.norm_of_nonneg hs.le,
+      Complex.norm_exp_ofReal_mul_I, mul_one] using congrArg (fun z : ℂ => ‖z‖) h
+  subst s
+  have h₀ : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
+  obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp (mul_left_cancel₀ h₀ h)
+  refine ⟨rfl, k, ?_⟩
+  have hi := congrArg Complex.im hk
+  simp [Complex.mul_im, mul_comm, mul_assoc, mul_left_comm] at hi ⊢
+  exact hi
+
+/-- Exercise 15.7.6: existence and uniqueness of the principal polar representation. -/
+theorem principal_polar_representation {z : ℂ} (hz : z ≠ 0) :
+    ∃! p : ℝ × ℝ, 0 < p.1 ∧ p.2 ∈ Set.Ioc (-Real.pi) Real.pi ∧
+      (p.1 : ℂ) * Complex.exp (p.2 * Complex.I) = z := by
+  refine ⟨(‖z‖, z.arg), ⟨norm_pos_iff.mpr hz, Complex.arg_mem_Ioc z,
+    Complex.norm_mul_exp_arg_mul_I z⟩, ?_⟩
+  rintro ⟨r, θ⟩ ⟨hr, hθ, he⟩
+  apply Prod.ext
+  · simpa only [norm_mul, Complex.norm_of_nonneg hr.le, Complex.norm_exp_ofReal_mul_I,
+      mul_one] using congrArg (fun w : ℂ => ‖w‖) he
+  · rw [← he, Complex.exp_mul_I]
+    exact (Complex.arg_mul_cos_add_sin_mul_I hr hθ).symm
+
+/-- Exercise 15.7.7: de Moivre's identities for integer powers. -/
+theorem de_moivre_coordinates (θ : ℝ) (n : ℤ) :
+    let z := ((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I) ^ n
+    z.re = Real.cos ((n : ℝ) * θ) ∧ z.im = Real.sin ((n : ℝ) * θ) := by
+  dsimp only
+  have he : (((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I) ^ n) =
+      Complex.exp (((n : ℝ) * θ : ℝ) * Complex.I) := by
+    rw [Complex.ofReal_cos, Complex.ofReal_sin, ← Complex.exp_mul_I,
+      ← Complex.exp_int_mul, Complex.ofReal_mul, Complex.ofReal_intCast, mul_assoc]
+  rw [he, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
+    zero_mul, zero_sub, neg_zero, add_zero, zero_add, sub_zero, and_self]
+
+/-- Exercise 15.7.8: derivative, strict increase, endpoints, and bijectivity of
+tangent on its principal interval, together with the derivative of arctangent. -/
+theorem principal_tangent_calculus :
+    let s := Set.Ioo (-(Real.pi / 2)) (Real.pi / 2)
+    (∀ x ∈ s, HasDerivAt Real.tan (1 + Real.tan x ^ 2) x) ∧
+      StrictMonoOn Real.tan s ∧
+      Tendsto Real.tan (𝓝[<] (Real.pi / 2)) atTop ∧
+      Tendsto Real.tan (𝓝[>] (-(Real.pi / 2))) atBot ∧
+      Function.Bijective (fun x : s => Real.tan x) ∧
+      (∀ y : ℝ, Real.arctan y ∈ s ∧ Real.tan (Real.arctan y) = y ∧
+        HasDerivAt Real.arctan (1 / (1 + y ^ 2)) y) := by
+  dsimp only
+  refine ⟨?_, Real.strictMonoOn_tan, Real.tendsto_tan_pi_div_two,
+    Real.tendsto_tan_neg_pi_div_two, Real.tanOrderIso.bijective, ?_⟩
+  · intro x hx
+    have he := congrArg (fun y : ℝ => y⁻¹) (Real.inv_one_add_tan_sq (Real.cos_pos_of_mem_Ioo hx).ne')
+    simpa only [one_div, ← he, inv_inv] using Real.hasDerivAt_tan_of_mem_Ioo hx
+  · intro y
+    exact ⟨Real.arctan_mem_Ioo y, Real.tan_arctan y, Real.hasDerivAt_arctan y⟩
 
 end AnalysisII.Chapter15
