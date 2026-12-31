@@ -14,8 +14,10 @@ Source: Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, pages 440–473
 
 Included exercise statements also cover 14.1.1, 14.1.2(a–c), 14.1.5–6 (composition and the principal arithmetic operations), 14.2.2(a) and 14.2.3, 14.3.1–2 and 14.3.4 and 14.3.6, 14.4.2–3 and the convergence statement in 14.4.4, 14.5.1 and 14.5.3.
 
+The follow-up proves the extension criterion in Proposition 14.1.5(d) with agreement at an included base point, the scaled identity examples, and the pointwise convergence, failure of uniform convergence, and failure of limit interchange for powers on the unit interval. Exercise 14.3.8 proves uniform convergence of the product when both sequences are uniformly bounded.
+
 ## Scope still open
 
-Unfinished parts include the extension-at-a-point formulation in 14.1.5(d) and the extended-real sequence comparison, the shifted-function and geometric-series examples in 14.2, the pointwise-only counterexamples and the bounded-product convergence proof, and a bundled metric on arbitrary bounded functions. Also open are termwise integration of series in 14.6.2, construction of the uniform limit of antiderivatives from one anchor in 14.7.1 and its series corollary, and the zero extension, approximate identity, convolution estimates, and moment exercise in 14.8.
+Unfinished parts include the extended-real sequence comparison, the shifted-function and geometric-series examples, the counterexample for integration under pointwise convergence and a bundled metric on arbitrary bounded functions. Also open are termwise integration of series in 14.6.2, construction of the uniform limit of antiderivatives from one anchor in 14.7.1 and its series corollary, and the zero extension, approximate identity, convolution estimates, and moment exercise in 14.8.
 
 The value at the base point in 14.1.5(d) matters. The unpunctured limit in 14.1.5(a) forces agreement with the function value whenever the point belongs to the domain. Continuity of a modified function with a replacement value does not impose that agreement by itself.
