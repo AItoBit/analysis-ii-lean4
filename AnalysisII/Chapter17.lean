@@ -1,3 +1,5 @@
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Topology.MetricSpace.Contracting
@@ -370,5 +372,42 @@ theorem strict_contraction_nondifferentiable :
     ext x
     change |x| = 2 * (|x| / 2)
     ring
+
+
+/-- The function in Exercise 17.3.3, using Lean's totalized division at the origin. -/
+noncomputable def directionalCounterexample (p : ℝ × ℝ) : ℝ :=
+  p.1 ^ 3 / (p.1 ^ 2 + p.2 ^ 2)
+
+/-- Exercise 17.3.3. The derivative of every line restriction at zero exists. -/
+theorem directionalCounterexample_line (v : ℝ × ℝ) :
+    HasDerivAt (fun t : ℝ => directionalCounterexample (t • v))
+      (directionalCounterexample v) 0 := by
+  have he (t : ℝ) : directionalCounterexample (t • v) = t * directionalCounterexample v := by
+    change (t * v.1) ^ 3 / ((t * v.1) ^ 2 + (t * v.2) ^ 2) =
+      t * (v.1 ^ 3 / (v.1 ^ 2 + v.2 ^ 2))
+    by_cases ht : t = 0
+    · simp [ht]
+    by_cases hv : v.1 ^ 2 + v.2 ^ 2 = 0
+    · rw [show (t * v.1) ^ 2 + (t * v.2) ^ 2 = t ^ 2 * (v.1 ^ 2 + v.2 ^ 2) by ring]
+      simp [hv]
+    · rw [show (t * v.1) ^ 2 + (t * v.2) ^ 2 = t ^ 2 * (v.1 ^ 2 + v.2 ^ 2) by ring]
+      field_simp [ht, hv]
+      ring
+  simpa only [he, id_eq, mul_comm, one_mul, mul_one] using ((hasDerivAt_id (0 : ℝ)).const_mul (directionalCounterexample v))
+
+/-- Exercise 17.3.3. The line derivatives fail additivity, so there is no
+Fréchet derivative at zero. -/
+theorem directionalCounterexample_not_differentiable :
+    ¬ DifferentiableAt ℝ directionalCounterexample (0 : ℝ × ℝ) := by
+  intro hd
+  let L := fderiv ℝ directionalCounterexample (0 : ℝ × ℝ)
+  have he (v : ℝ × ℝ) : L v = directionalCounterexample v := by
+    have hl := derivative_along_line hd.hasFDerivAt v
+    exact (by simpa only [zero_add] using hl :
+      HasDerivAt (fun t : ℝ => directionalCounterexample (t • v)) (L v) 0).unique
+        (directionalCounterexample_line v)
+  have ha := map_add L (1, 0) (0, 1)
+  simp only [he] at ha
+  norm_num [directionalCounterexample] at ha
 
 end AnalysisII.Chapter17
