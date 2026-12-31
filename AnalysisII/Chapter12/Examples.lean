@@ -1,3 +1,5 @@
+import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Tactic.FieldSimp
 import AnalysisII.Chapter12.Models
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Real.Pi.Irrational
@@ -154,5 +156,51 @@ theorem totally_bounded_iff_finite_ball_cover {X : Type*} [MetricSpace X] (s : S
   · intro h ε hε
     obtain ⟨t, ht⟩ := h ε hε
     exact ⟨t, t.finite_toSet, ht⟩
+
+
+/-- Example 12.4.8. Truncation to n decimal places as an exact rational. -/
+noncomputable def decimalTruncation (x : ℝ) (n : ℕ) : ℚ :=
+  (⌊x * (10 : ℝ) ^ n⌋ : ℚ) / 10 ^ n
+
+/-- The actual decimal truncations tend to the original real. -/
+theorem decimal_truncation_tendsto (x : ℝ) :
+    Tendsto (fun n => (decimalTruncation x n : ℝ)) atTop (𝓝 x) := by
+  have herror (n : ℕ) :
+      0 ≤ x - (decimalTruncation x n : ℝ) ∧
+      x - (decimalTruncation x n : ℝ) ≤ 1 / (10 : ℝ) ^ n := by
+    let a : ℝ := (10 : ℝ) ^ n
+    have ha : 0 < a := by dsimp [a]; positivity
+    have h₀ := Int.floor_le (x * a)
+    have h₁ := Int.lt_floor_add_one (x * a)
+    have hcast : (decimalTruncation x n : ℝ) = (⌊x * a⌋ : ℝ) / a := by
+      unfold decimalTruncation a
+      push_cast
+      rfl
+    rw [hcast]
+    refine ⟨sub_nonneg.mpr ((div_le_iff₀ ha).mpr h₀), ?_⟩
+    rw [le_div_iff₀ ha, sub_mul, div_mul_cancel₀ _ ha.ne']
+    linarith
+  have htop : Tendsto (fun n : ℕ => (10 : ℝ) ^ n) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
+  have hzero : Tendsto (fun n : ℕ => 1 / (10 : ℝ) ^ n) atTop (𝓝 0) := by
+    simpa only [one_div] using tendsto_inv_atTop_zero.comp htop
+  have ht := squeeze_zero (fun n => (herror n).1) (fun n => (herror n).2) hzero
+  simpa only [sub_sub_cancel, sub_zero] using
+    (tendsto_const_nhds (x := x)).sub ht
+
+/-- Example 12.4.8. The displayed decimal sequence for π is Cauchy in ℚ,
+and has no limit in ℚ. -/
+theorem pi_decimal_truncation_cauchy_no_rational_limit :
+    CauchySeq (decimalTruncation Real.pi) ∧
+      ¬ ∃ q : ℚ, Tendsto (decimalTruncation Real.pi) atTop (𝓝 q) := by
+  have hcast : Isometry ((↑) : ℚ → ℝ) := Isometry.of_dist_eq fun a b => by
+    simp [dist_eq_norm, ← Rat.cast_sub]
+  have ht := decimal_truncation_tendsto Real.pi
+  refine ⟨?_, ?_⟩
+  · refine Metric.cauchySeq_iff.2 fun ε hε => ?_
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.1 ht.cauchySeq ε hε
+    exact ⟨N, fun i hi j hj => by simpa only [hcast.dist_eq] using hN i hi j hj⟩
+  · rintro ⟨q, hq⟩
+    exact irrational_pi ⟨q, tendsto_nhds_unique ((hcast.continuous.tendsto q).comp hq) ht⟩
 
 end AnalysisII.Chapter12
