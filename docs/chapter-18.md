@@ -11,7 +11,7 @@ The numbering follows Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, p
 | 18.4.1–2, 18.4.4–5 | Carathéodory criterion, coordinate half-spaces, completed Boolean operations and translation, measurable boxes and null subsets, and additivity after cutting by an arbitrary set. |
 | 18.4.7–11 | Difference formula with a finite subtrahend, completed countable additivity and σ-algebra closure, rational-box representation of open sets, and the Borel property. The finite-subtrahend condition avoids the ambiguity of infinity minus infinity. |
 | 18.5.1–8 | Measurability in Mathlib, continuity and measurable composition, the box and upper-ray criteria, coordinatewise measurability, truncations, and pointwise arithmetic. Mathlib’s division is total, which also gives the source statement where the denominator is nonzero. |
-| 18.5.9–10 | Extended-real suprema, infima, limsup and liminf, and measurability of a pointwise real limit. The equivalence of real-threshold preimages with Mathlib’s extended-real measurability has yet to be stated explicitly. |
+| 18.5.9–10 | Extended-real suprema, infima, limsup and liminf, and measurability of a pointwise real limit. Real and rational upper-threshold tests are equivalent to Mathlib’s extended-real measurability, with both infinite values included. |
 
 | Exercises | Lean coverage |
 | --- | --- |
