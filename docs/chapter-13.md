@@ -17,6 +17,8 @@ The follow-up proves Exercise 13.2.6 in Euclidean space, gives the square and mu
 
 ## Scope still open
 
-Remaining details include the iterated real limsup and liminf statements in 13.2.9, examples for the connectedness definitions, and the unlisted parts of the optional topology exercises. The topology subsection uses Mathlib definitions for the relevant structures.
+Remaining details include examples for the connectedness definitions, and the unlisted parts of the optional topology exercises. The topology subsection uses Mathlib definitions for the relevant structures.
 
 The printed 13.5.6 and 13.5.7 require correction: infinite cofinite and uncountable cocountable spaces are not Hausdorff. The Lean theorem proves this for the infinite cofinite space. The unrestricted compact-to-sequentially-compact assertion in 13.5.9 is false. A compact metric space does satisfy the sequential assertion. In 13.5.5, intervals with endpoints in the space do not alone give neighborhoods of a least or greatest element; the standard order topology includes the corresponding rays.
+
+Exercise 13.2.9 uses extended-real inner limsups and liminfs. All four outer limits equal the finite joint value at the continuity point. The printed arbitrary-metric codomain has no order for an intrinsic limsup or liminf.

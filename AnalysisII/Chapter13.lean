@@ -1,3 +1,4 @@
+import Mathlib.Topology.Instances.EReal.Lemmas
 import Mathlib.Analysis.Normed.Lp.ProdLp
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.Connected.Clopen
@@ -529,5 +530,58 @@ theorem reciprocal_not_uniform_on_positive_reals :
     field_simp [hx.ne']; ring, abs_of_pos (by positivity)] at hi
   have hh := (div_lt_iff₀ (show 0 < 2 * x by positivity)).mp hi
   linarith
+
+
+private theorem iterated_extrema_of_product_limit {A B : Type*} {l : Filter A}
+    {m : Filter B} [m.NeBot] {f : A × B → EReal} {v : EReal}
+    (h : Tendsto f (l ×ˢ m) (𝓝 v)) :
+    Tendsto (fun x => limsup (fun y => f (x, y)) m) l (𝓝 v) ∧
+      Tendsto (fun x => liminf (fun y => f (x, y)) m) l (𝓝 v) := by
+  have lower {c : EReal} (hc : c < v) :
+      ∀ᶠ x in l, c < liminf (fun y => f (x, y)) m := by
+    obtain ⟨d, hcd, hdv⟩ := exists_between hc
+    obtain ⟨U, hU, V, hV, hsub⟩ := mem_prod_iff.mp (h (Ioi_mem_nhds hdv))
+    filter_upwards [hU] with x hx
+    refine hcd.trans_le (le_liminf_of_le (h := ?_))
+    filter_upwards [hV] with y hy
+    exact (show d < f (x, y) from hsub ⟨hx, hy⟩).le
+  have upper {c : EReal} (hc : v < c) :
+      ∀ᶠ x in l, limsup (fun y => f (x, y)) m < c := by
+    obtain ⟨d, hvd, hdc⟩ := exists_between hc
+    obtain ⟨U, hU, V, hV, hsub⟩ := mem_prod_iff.mp (h (Iio_mem_nhds hvd))
+    filter_upwards [hU] with x hx
+    refine (limsup_le_of_le (h := ?_)).trans_lt hdc
+    filter_upwards [hV] with y hy
+    exact (show f (x, y) < d from hsub ⟨hx, hy⟩).le
+  exact ⟨tendsto_order.mpr ⟨fun _ hc => (lower hc).mono fun _ hz =>
+      hz.trans_le (liminf_le_limsup), fun _ => upper⟩,
+    tendsto_order.mpr ⟨fun _ => lower, fun _ hc => (upper hc).mono fun _ hz =>
+      (liminf_le_limsup).trans_lt hz⟩⟩
+
+/-- Exercise 13.2.9. For a real function continuous at a point of the plane,
+both orders of iterated limsup and liminf converge to the joint value.
+The extended reals also encode divergent sections away from the point. -/
+theorem continuousAt_iterated_limsup_liminf {f : ℝ × ℝ → ℝ} {a b : ℝ}
+    (hf : ContinuousAt f (a, b)) :
+    let v : EReal := f (a, b)
+    Tendsto (fun x => limsup (fun y => (f (x, y) : EReal)) (𝓝 b)) (𝓝 a) (𝓝 v) ∧
+    Tendsto (fun y => limsup (fun x => (f (x, y) : EReal)) (𝓝 a)) (𝓝 b) (𝓝 v) ∧
+    Tendsto (fun x => liminf (fun y => (f (x, y) : EReal)) (𝓝 b)) (𝓝 a) (𝓝 v) ∧
+    Tendsto (fun y => liminf (fun x => (f (x, y) : EReal)) (𝓝 a)) (𝓝 b) (𝓝 v) := by
+  have h₁ : ContinuousAt (fun p => (f p : EReal)) (a, b) :=
+    continuous_coe_real_ereal.continuousAt.comp hf
+  have h₂ : ContinuousAt (fun p : ℝ × ℝ => (f (p.2, p.1) : EReal)) (b, a) :=
+    h₁.tendsto.comp (g := fun p : ℝ × ℝ => (f p : EReal))
+      (f := Prod.swap) (continuous_swap.tendsto (b, a))
+  have ha : Tendsto (fun p : ℝ × ℝ => (f p : EReal)) (𝓝 a ×ˢ 𝓝 b) (𝓝 (f (a, b) : EReal)) := by
+    rw [← nhds_prod_eq]
+    exact h₁.tendsto
+  have hb : Tendsto (fun p : ℝ × ℝ => (f (p.2, p.1) : EReal))
+      (𝓝 b ×ˢ 𝓝 a) (𝓝 (f (a, b) : EReal)) := by
+    rw [← nhds_prod_eq]
+    exact h₂.tendsto
+  have q₁ := iterated_extrema_of_product_limit ha
+  have q₂ := iterated_extrema_of_product_limit hb
+  exact ⟨q₁.1, q₂.1, q₁.2, q₂.2⟩
 
 end AnalysisII.Chapter13
