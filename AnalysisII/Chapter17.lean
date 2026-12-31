@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
@@ -409,5 +410,28 @@ theorem directionalCounterexample_not_differentiable :
   have ha := map_add L (1, 0) (0, 1)
   simp only [he] at ha
   norm_num [directionalCounterexample] at ha
+
+
+/-- Exercise 17.6.1. A strictly subunit derivative gives strict distance
+decrease between every pair of distinct points of the closed interval. -/
+theorem derivative_lt_one_strict_distance_decrease {a b : ℝ} {f d : ℝ → ℝ}
+    (hd : ∀ x ∈ Icc a b, HasDerivWithinAt f (d x) (Icc a b) x)
+    (hbound : ∀ x ∈ Ioo a b, |d x| < 1)
+    {x y : ℝ} (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) (hne : x ≠ y) :
+    dist (f x) (f y) < dist x y := by
+  have ordered (u v : ℝ) (hu : u ∈ Icc a b) (hv : v ∈ Icc a b) (huv : u < v) :
+      dist (f u) (f v) < dist u v := by
+    have hc₀ : ContinuousOn f (Icc a b) := fun z hz => (hd z hz).continuousWithinAt
+    have hc := hc₀.mono (Icc_subset_Icc hu.1 hv.2)
+    obtain ⟨z, hz, he⟩ := exists_hasDerivAt_eq_slope f d huv hc fun z hz =>
+      (hd z ⟨hu.1.trans hz.1.le, hz.2.le.trans hv.2⟩).hasDerivAt
+        (Icc_mem_nhds (hu.1.trans_lt hz.1) (hz.2.trans_le hv.2))
+    have hdz := hbound z ⟨hu.1.trans_lt hz.1, hz.2.trans_le hv.2⟩
+    rw [he, abs_div, abs_of_pos (sub_pos.mpr huv), div_lt_iff₀ (sub_pos.mpr huv), one_mul] at hdz
+    rwa [dist_comm u v, dist_comm (f u) (f v), Real.dist_eq, Real.dist_eq,
+      abs_of_pos (sub_pos.mpr huv)]
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact ordered x y hx hy h
+  · simpa only [dist_comm] using ordered y x hy hx h
 
 end AnalysisII.Chapter17
