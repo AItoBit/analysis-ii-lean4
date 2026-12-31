@@ -1,0 +1,9 @@
+[
+  {
+    "label": "16.4.1",
+    "env": "thm",
+    "content": "For a continuous complex-valued function on the unit circle and a positive tolerance, find a finite linear combination of integer Fourier characters whose distance in the supremum norm from the function is smaller than the tolerance.",
+    "dependencies": [],
+    "proof_hint": "Use density of the span of Fourier characters in continuous maps on the additive circle."
+  }
+]

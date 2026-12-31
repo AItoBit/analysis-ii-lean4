@@ -1,0 +1,9 @@
+[
+  {
+    "label": "19.4.1",
+    "env": "thm",
+    "content": "A bounded real function on a closed bounded real interval that is Riemann integrable is Lebesgue integrable on the interval and the two integrals agree.",
+    "dependencies": [],
+    "proof_hint": "Relate Riemann sums and the Lebesgue integral via approximating step functions; preserve the Riemann integrability hypothesis."
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "label": "15.2.7",
+    "env": "thm",
+    "content": "A real function analytic at each point of an open set is smooth on that set.",
+    "dependencies": [],
+    "proof_hint": "Translate analyticity into AnalyticOnNhd and use the analytic-to-smooth implication."
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "label": "13.4.5",
+    "env": "thm",
+    "content": "A subset of the real line is connected if and only if it is order-convex (including the empty set if connectedness is understood as preconnectedness). State the nonempty version using connectedness.",
+    "dependencies": [],
+    "proof_hint": "Use the equivalence between preconnectedness and order-connectedness over the reals."
+  }
+]

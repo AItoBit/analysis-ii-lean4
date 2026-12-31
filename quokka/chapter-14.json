@@ -1,0 +1,9 @@
+[
+  {
+    "label": "14.7.1",
+    "env": "thm",
+    "content": "Let a < b. A sequence of real functions on [a,b] converges uniformly to f, every term is differentiable on (a,b), and the derivatives converge uniformly there to g. Show that f is differentiable on (a,b) with derivative g.",
+    "dependencies": [],
+    "proof_hint": "Apply the theorem for locally uniform limits of derivatives on an open set. Check the original endpoint and convergence hypotheses before integrating the result."
+  }
+]

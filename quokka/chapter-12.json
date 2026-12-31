@@ -1,0 +1,9 @@
+[
+  {
+    "label": "12.5.8",
+    "env": "thm",
+    "content": "A family of closed subsets of a compact metric space has nonempty total intersection if every finite subfamily has nonempty intersection.",
+    "dependencies": [],
+    "proof_hint": "Use the open cover characterization of compactness on the family of complements."
+  }
+]

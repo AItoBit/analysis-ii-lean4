@@ -1,0 +1,9 @@
+[
+  {
+    "label": "18.3.3",
+    "env": "thm",
+    "content": "Exhibit disjoint subsets of the real line whose Lebesgue outer measures have sum strictly greater than the outer measure of their union.",
+    "dependencies": [],
+    "proof_hint": "Use a non-Lebesgue-measurable set and the Carathéodory criterion for the Lebesgue outer measure."
+  }
+]

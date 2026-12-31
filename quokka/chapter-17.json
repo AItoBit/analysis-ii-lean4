@@ -1,0 +1,9 @@
+[
+  {
+    "label": "17.8.1",
+    "env": "thm",
+    "content": "For a continuously differentiable map from a product of finite-dimensional real normed spaces to the second factor, assume that the partial derivative in the second variable at the base point is invertible. Show that the level set near the base point is locally the graph of a continuously differentiable function.",
+    "dependencies": [],
+    "proof_hint": "Apply the inverse function theorem to the map sending (x,y) to (x,f(x,y)); use the block form of its derivative."
+  }
+]
