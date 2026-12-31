@@ -353,4 +353,59 @@ theorem fourth_power_series :
     HasSum (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 4) (Real.pi ^ 4 / 90) :=
   hasSum_zeta_four
 
+
+/-- §16.1.1. A continuous periodic function descends uniquely to the quotient. -/
+theorem continuous_periodic_descends {f : ℝ → ℂ} (hf : Continuous f)
+    (hp : Function.Periodic f T) :
+    ∃! g : C(AddCircle T, ℂ), ∀ x : ℝ, g (x : AddCircle T) = f x := by
+  refine ⟨⟨hp.lift, continuous_coinduced_dom.mpr hf⟩, hp.lift_coe, ?_⟩
+  intro g hg
+  ext x
+  induction x using QuotientAddGroup.induction_on with
+  | _ y => exact (hg y).trans (hp.lift_coe y).symm
+
+/-- Exercise 16.4.1. A function with a positive period and compact support is zero. -/
+theorem compactly_supported_periodic_eq_zero {f : ℝ → ℂ} (hp : Function.Periodic f T)
+    (hT : 0 < T) (hc : HasCompactSupport f) : f = 0 := by
+  obtain ⟨b, hb⟩ := hc.bddAbove
+  funext x
+  obtain ⟨n, hn⟩ := exists_nat_gt ((b - x) / T)
+  have hbx : b < x + n • T := by
+    rw [nsmul_eq_mul]
+    linarith [(div_lt_iff₀ hT).mp hn]
+  by_contra hne
+  have hm : x + n • T ∈ Function.support f := by
+    change f (x + n • T) ≠ 0
+    rwa [hp.nsmul n x]
+  exact (not_le_of_gt hbx) (hb (subset_closure hm))
+
+/-- Exercise 16.5.3. The Fourier coefficient of a periodic convolution is
+the product of the original coefficients, with normalized Haar measure. -/
+theorem periodicConvolution_fourierCoeff [Fact (0 < T)] (f g : C(AddCircle T, ℂ)) (n : ℤ) :
+    fourierCoeff (periodicConvolution f g) n = fourierCoeff f n * fourierCoeff g n := by
+  let e : AddCircle T → ℂ := fourier (-n)
+  let μ := AddCircle.haarAddCircle (T := T)
+  let L := ContinuousLinearMap.mul ℂ ℂ
+  have hf : Integrable (fun x => e x * f x) μ :=
+    circleIntegrable ((fourier (-n)).continuous.mul f.continuous)
+  have hg : Integrable (fun x => e x * g x) μ :=
+    circleIntegrable ((fourier (-n)).continuous.mul g.continuous)
+  change (∫ x, e x * (∫ y, f y * g (x - y) ∂μ) ∂μ) =
+    (∫ x, e x * f x ∂μ) * (∫ x, e x * g x ∂μ)
+  have hfactor (x y : AddCircle T) : e x = e y * e (x - y) := by
+    change fourier (-n) x = fourier (-n) y * fourier (-n) (x - y)
+    rw [fourier_apply, fourier_apply, fourier_apply, ← Circle.coe_mul, ← AddCircle.toCircle_add,
+      ← smul_add, add_sub_cancel]
+  calc
+    _ = ∫ x, convolution (fun y => e y * f y) (fun y => e y * g y) L μ x ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with x
+      rw [← integral_const_mul]
+      apply integral_congr_ae
+      filter_upwards with y
+      change e x * (f y * g (x - y)) = (e y * f y) * (e (x - y) * g (x - y))
+      rw [hfactor x y]
+      ac_rfl
+    _ = _ := integral_convolution L hf hg
+
 end AnalysisII.Chapter16
