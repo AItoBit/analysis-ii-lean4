@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Data.Real.Pi.Leibniz
 import Mathlib.Data.Real.Pi.Bounds
 import Mathlib.Analysis.Calculus.MeanValue
@@ -545,5 +547,39 @@ theorem leibniz_series_and_pi_bounds :
     have he : (4 : ℝ) * (Real.pi / 4) = Real.pi := by ring
     simpa only [Finset.mul_sum, he] using h
   · linarith [Real.pi_gt_three]
+
+
+/-- Exercise 15.5.4. The glued exponential is smooth and flat at zero,
+but has no convergent power series there. -/
+theorem smooth_flat_exponential_not_analytic :
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) expNegInvGlue ∧ (∀ n : ℕ, iteratedDeriv n expNegInvGlue 0 = 0) ∧
+      ¬ AnalyticAt ℝ expNegInvGlue 0 := by
+  have hs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) expNegInvGlue := expNegInvGlue.contDiff
+  have hn (n : ℕ) {x : ℝ} (hx : x < 0) : iteratedDeriv n expNegInvGlue x = 0 := by
+    induction n generalizing x with
+    | zero => simpa only [iteratedDeriv_zero] using expNegInvGlue.zero_of_nonpos hx.le
+    | succ n ih =>
+      have he : iteratedDeriv n expNegInvGlue =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+        (eventually_lt_nhds hx).mono fun _ hy => ih hy
+      rw [iteratedDeriv_succ, he.deriv_eq, deriv_const]
+  refine ⟨hs, fun n => ?_, fun ha => ?_⟩
+  · have hc : Continuous (iteratedDeriv n expNegInvGlue) :=
+      (contDiff_iff_iteratedDeriv.mp hs).1 n le_top
+    have hclosed : IsClosed {x | iteratedDeriv n expNegInvGlue x = 0} :=
+      isClosed_eq hc continuous_const
+    have hsub : Set.Iio (0 : ℝ) ⊆ {x | iteratedDeriv n expNegInvGlue x = 0} := fun _ hx => hn n hx
+    have hzero : (0 : ℝ) ∈ closure (Set.Iio (0 : ℝ)) := by
+      rw [closure_Iio]
+      exact (show (0 : ℝ) ≤ 0 from le_rfl)
+    exact closure_minimal hsub hclosed hzero
+  · have hleft : 𝓝[<] (0 : ℝ) ≤ 𝓝[≠] (0 : ℝ) :=
+      nhdsWithin_mono _ fun _ hx => hx.ne
+    have hz : ∀ᶠ x in 𝓝[<] (0 : ℝ), expNegInvGlue x = 0 :=
+      eventually_nhdsWithin_of_forall fun _ hx => expNegInvGlue.zero_of_nonpos hx.le
+    have hzero := ha.frequently_zero_iff_eventually_zero.mp (hz.frequently.filter_mono hleft)
+    have hpos : ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < expNegInvGlue x :=
+      eventually_nhdsWithin_of_forall fun _ hx => expNegInvGlue.pos_of_pos hx
+    obtain ⟨x, hzx, hpx⟩ := ((hzero.filter_mono nhdsWithin_le_nhds).and hpos).exists
+    exact hpx.ne' hzx
 
 end AnalysisII.Chapter15
