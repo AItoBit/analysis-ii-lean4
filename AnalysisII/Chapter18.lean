@@ -1,3 +1,5 @@
+import Mathlib.MeasureTheory.OuterMeasure.OfFunction
+import Mathlib.Analysis.SpecificLimits.Basic
 import AnalysisII.Chapter18.Vitali
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
@@ -147,6 +149,117 @@ theorem open_set_union_rational_boxes {U : Set (ι → ℝ)} (hU : IsOpen U) :
       exact ⟨by linarith [hyi.1, ha₁ i], by linarith [hyi.2, hb₂ i]⟩
     exact mem_iUnion.mpr ⟨⟨(a, b), hsub⟩, mem_pi.mpr fun i _ => ⟨ha₂ i, hb₁ i⟩⟩
   · exact fun hx => by obtain ⟨ab, hab⟩ := mem_iUnion.mp hx; exact ab.2 hab
+
+/-- Definition 18.2.3. One term of a countable box cover. Empty terms
+allow finite covers, including in dimension zero. -/
+def OpenBoxCoverTerm (ι : Type*) := Option ((ι → ℝ) × (ι → ℝ))
+
+private def coverTermSet (t : OpenBoxCoverTerm ι) : Set (ι → ℝ) :=
+  t.elim ∅ fun p => openBox p.1 p.2
+
+private noncomputable def coverTermVolume (t : OpenBoxCoverTerm ι) : ℝ≥0∞ :=
+  t.elim 0 fun p => ∏ i, ENNReal.ofReal (p.2 i - p.1 i)
+
+private theorem coverTermVolume_eq_volume (t : OpenBoxCoverTerm ι) :
+    volume (coverTermSet t) = coverTermVolume t := by
+  cases t with
+  | none => exact measure_empty
+  | some p => exact outer_volume_open_box p.1 p.2
+
+/-- Definition 18.2.3. The infimum of total volumes of countable open-box covers. -/
+noncomputable def openBoxCoverInf (s : Set (ι → ℝ)) : ℝ≥0∞ :=
+  ⨅ c : {c : ℕ → OpenBoxCoverTerm ι // s ⊆ ⋃ n, coverTermSet (c n)},
+    ∑' n, coverTermVolume (c.val n)
+
+/-- Countable subadditivity gives one direction of the comparison with volume. -/
+theorem volume_le_openBoxCoverInf (s : Set (ι → ℝ)) :
+    volume s ≤ openBoxCoverInf s := by
+  refine le_iInf fun c => (measure_mono c.property).trans ?_
+  simpa only [coverTermVolume_eq_volume] using
+    (measure_iUnion_le (μ := (volume : Measure (ι → ℝ))) (fun n => coverTermSet (c.val n)))
+
+/-- The box-cover definition gives the volume of every open box. -/
+theorem openBoxCoverInf_openBox (a b : ι → ℝ) :
+    openBoxCoverInf (openBox a b) = volume (openBox a b) := by
+  refine le_antisymm ?_ (volume_le_openBoxCoverInf _)
+  let c : ℕ → OpenBoxCoverTerm ι := fun n => if n = 0 then some (a, b) else none
+  have hc : openBox a b ⊆ ⋃ n, coverTermSet (c n) := fun x hx =>
+    mem_iUnion.mpr ⟨0, by simpa [c, coverTermSet] using hx⟩
+  refine (iInf_le _ ⟨c, hc⟩).trans ?_
+  rw [tsum_eq_single 0]
+  · exact le_of_eq (coverTermVolume_eq_volume (some (a, b))).symm
+  · intro n hn
+    simp [c, hn, coverTermVolume]
+
+theorem openBoxCoverInf_mono {s t : Set (ι → ℝ)} (h : s ⊆ t) :
+    openBoxCoverInf s ≤ openBoxCoverInf t := by
+  refine le_iInf fun c => ?_
+  let d : {d : ℕ → OpenBoxCoverTerm ι // s ⊆ ⋃ n, coverTermSet (d n)} :=
+    ⟨c.val, h.trans c.property⟩
+  exact iInf_le (fun e => ∑' n, coverTermVolume (e.val n)) d
+
+/-- Proposition 18.2.6. Closed boxes also have the expected volume under the
+covering definition, by enlarging them by a vanishing amount. -/
+theorem openBoxCoverInf_closedBox (a b : ι → ℝ) :
+    openBoxCoverInf (closedBox a b) = volume (closedBox a b) := by
+  refine le_antisymm ?_ (volume_le_openBoxCoverInf _)
+  let r (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
+  have hr : Tendsto r atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have ht (i : ι) : Tendsto (fun n => ENNReal.ofReal ((b i + r n) - (a i - r n))) atTop
+      (𝓝 (ENNReal.ofReal (b i - a i))) := by
+    refine ENNReal.continuous_ofReal.continuousAt.tendsto.comp ?_
+    simpa only [add_zero, sub_zero] using
+      ((tendsto_const_nhds (x := b i)).add hr).sub ((tendsto_const_nhds (x := a i)).sub hr)
+  have hprod := ENNReal.tendsto_finset_prod_of_ne_top Finset.univ
+    (fun i _ => ht i) (fun _ _ => ENNReal.ofReal_ne_top)
+  change openBoxCoverInf (closedBox a b) ≤ (volume : Measure (ι → ℝ)).toOuterMeasure (closedBox a b)
+  rw [outer_volume_closed_box]
+  refine ge_of_tendsto (x := (atTop : Filter ℕ)) hprod (Eventually.of_forall fun n => ?_)
+  let u := fun i => a i - r n
+  let v := fun i => b i + r n
+  have hn : 0 < r n := by dsimp [r]; positivity
+  have hsub : closedBox a b ⊆ openBox u v := by
+    intro x hx i hi
+    have hh := hx i hi
+    exact ⟨(sub_lt_self _ hn).trans_le hh.1, hh.2.trans_lt (lt_add_of_pos_right _ hn)⟩
+  have hle := openBoxCoverInf_mono hsub
+  rw [openBoxCoverInf_openBox] at hle
+  exact hle.trans_eq (outer_volume_open_box u v)
+
+private noncomputable def openBoxCost (s : Set (ι → ℝ)) : ℝ≥0∞ :=
+  open Classical in
+  if s ∈ Set.range (coverTermSet (ι := ι)) then volume s else ∞
+
+/-- Proposition 18.2.5. The open-box covering formula is an outer measure,
+so it has empty-set normalization, monotonicity and countable subadditivity. -/
+noncomputable def openBoxOuterMeasure : OuterMeasure (ι → ℝ) :=
+  OuterMeasure.ofFunction openBoxCost (by
+    simp [openBoxCost, show (∅ : Set (ι → ℝ)) ∈ Set.range coverTermSet from ⟨none, rfl⟩])
+
+theorem openBoxOuterMeasure_apply (s : Set (ι → ℝ)) :
+    openBoxOuterMeasure s = openBoxCoverInf s := by
+  classical
+  have hc (t : OpenBoxCoverTerm ι) : openBoxCost (coverTermSet t) = coverTermVolume t := by
+    rw [openBoxCost, if_pos (Set.mem_range_self t), coverTermVolume_eq_volume]
+  change OuterMeasure.ofFunction openBoxCost _ s = openBoxCoverInf s
+  rw [OuterMeasure.ofFunction_apply]
+  apply le_antisymm
+  · refine le_iInf fun c => ?_
+    exact iInf_le_of_le (fun n => coverTermSet (c.val n)) (iInf_le_of_le c.property
+      (by simp only [hc]; exact le_rfl))
+  · refine le_iInf fun t => le_iInf fun ht => ?_
+    by_cases h : ∀ n, t n ∈ Set.range (coverTermSet (ι := ι))
+    · choose c hct using h
+      have hh : s ⊆ ⋃ n, coverTermSet (c n) := by simpa only [hct] using ht
+      refine (iInf_le _ ⟨c, hh⟩).trans ?_
+      apply ENNReal.tsum_le_tsum
+      intro n
+      simp only [← hc, hct]
+      exact le_rfl
+    · push_neg at h
+      obtain ⟨n, hn⟩ := h
+      have he : openBoxCost (t n) = ∞ := by simp [openBoxCost, hn]
+      exact le_top.trans (he ▸ ENNReal.le_tsum n)
 
 end Boxes
 

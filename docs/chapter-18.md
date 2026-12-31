@@ -6,7 +6,7 @@ The numbering follows Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, p
 | --- | --- |
 | 18.1.1 | Completed volume, outer volume agreement, unit normalization, translation invariance, and the σ-algebra and measure laws in the subsequent declarations. |
 | 18.2.1, 18.2.5–7 | Open and closed boxes, finite and countable subadditivity, translation, and the product formula for both sorts of boxes. |
-| 18.2.3–4 | Box-covering definition pending. The development uses the outer measure underlying Mathlib’s volume. Equality with the chapter’s covering infimum has yet to be proved here. |
+| 18.2.3–4 | The countable open-box covering infimum allows empty slots. The infimum defines an outer measure and bounds Mathlib outer volume from above. The two agree on open and closed boxes. Equality on arbitrary sets remains to be shown. |
 | 18.3.1, 18.3.3 | An explicit rational-difference transversal proves countable nonadditivity and then failure of finite additivity. The construction is in `Chapter18/Vitali.lean`. |
 | 18.4.1–2, 18.4.4–5 | Carathéodory criterion, coordinate half-spaces, completed Boolean operations and translation, measurable boxes and null subsets, and additivity after cutting by an arbitrary set. |
 | 18.4.7–11 | Difference formula with a finite subtrahend, completed countable additivity and σ-algebra closure, rational-box representation of open sets, and the Borel property. The finite-subtrahend condition avoids the ambiguity of infinity minus infinity. |
