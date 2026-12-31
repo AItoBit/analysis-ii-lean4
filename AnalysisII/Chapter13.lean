@@ -1,3 +1,9 @@
+import Mathlib.Analysis.Normed.Lp.ProdLp
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.Connected.Clopen
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Algebra.UniformMulAction
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Topology.MetricSpace.Basic
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.UniformSpace.HeineCantor
@@ -420,5 +426,108 @@ theorem infinite_cofinite_not_Hausdorff {A : Type*} [Infinite A] : ¬ T2Space (C
       ((CofiniteTopology.isOpen_iff.mp hV) ⟨y, hy⟩)
   rw [disjoint_iff_inter_eq_empty.mp hd, compl_empty] at hfinite
   exact Set.infinite_univ hfinite
+
+/-- Exercise 13.2.6. A finite-dimensional Euclidean-valued map is continuous exactly
+when its coordinate functions are continuous. -/
+theorem continuous_euclidean_iff_coordinates {ι : Type*} [Fintype ι]
+    {f : X → EuclideanSpace ℝ ι} : Continuous f ↔ ∀ i, Continuous (fun x => f x i) := by
+  let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : ι => ℝ)).toHomeomorph
+  constructor
+  · intro h
+    exact continuous_pi_iff.1 (e.continuous.comp h)
+  · intro h
+    have hc : Continuous (fun x => e (f x)) := continuous_pi h
+    simpa only [Function.comp_def, e.symm_apply_apply] using e.symm.continuous.comp hc
+
+/-- Exercise 13.3.3. Squaring on the real line is continuous but fails the uniform condition. -/
+theorem real_square_not_uniformContinuous : ¬ UniformContinuous (fun x : ℝ => x ^ 2) := by
+  intro h
+  obtain ⟨δ, hδ, hbound⟩ := Metric.uniformContinuous_iff.mp h 1 zero_lt_one
+  have hd : 0 < δ / 2 := half_pos hδ
+  let x : ℝ := δ⁻¹
+  let y : ℝ := x + δ / 2
+  have hxy : dist x y < δ := by
+    rw [Real.dist_eq]
+    change |x - (x + δ / 2)| < δ
+    rw [show x - (x + δ / 2) = -(δ / 2) by ring, abs_neg, abs_of_pos hd]
+    exact half_lt_self hδ
+  have hprod : x * (δ / 2) = 1 / 2 := by dsimp [x]; field_simp [hδ.ne']
+  have hh := hbound hxy
+  rw [Real.dist_eq] at hh
+  have hn := (neg_abs_le (x ^ 2 - y ^ 2)).trans_lt' (by linarith : -1 < -|x ^ 2 - y ^ 2|)
+  have hnon := sq_nonneg (δ / 2)
+  dsimp [y] at hn
+  nlinarith only [hn, hprod, hnon]
+
+/-- Exercise 13.3.6. Multiplication on the real plane is not uniformly continuous. -/
+theorem real_mul_not_uniformContinuous :
+    ¬ UniformContinuous (fun p : ℝ × ℝ => p.1 * p.2) := by
+  intro h
+  have hdiag : UniformContinuous (fun x : ℝ => (x, x)) := uniformContinuous_id.prodMk uniformContinuous_id
+  exact real_square_not_uniformContinuous (by simpa [Function.comp_def, pow_two] using h.comp hdiag)
+
+/-- Exercise 13.3.6. Scalar multiples and absolute values preserve uniform continuity. -/
+theorem uniform_continuity_abs_and_scale {f : X → ℝ} (hf : UniformContinuous f) (c : ℝ) :
+    UniformContinuous (fun x => |f x|) ∧ UniformContinuous (fun x => c * f x) :=
+  ⟨Real.uniformContinuous_abs.comp hf, hf.const_smul c⟩
+
+/-- Exercise 13.3.6. The maximum and minimum of two uniformly continuous functions
+are uniformly continuous. -/
+theorem uniform_continuity_max_min {f g : X → ℝ} (hf : UniformContinuous f)
+    (hg : UniformContinuous g) :
+    UniformContinuous (fun x => max (f x) (g x)) ∧ UniformContinuous (fun x => min (f x) (g x)) := by
+  have hab := Real.uniformContinuous_abs.comp (hf.sub hg)
+  have hemax (a b : ℝ) : max a b = (1 / 2 : ℝ) * (a + b + |a - b|) := by
+    rcases le_total a b with h | h
+    · rw [max_eq_right h, abs_of_nonpos (sub_nonpos.mpr h)]
+      ring
+    · rw [max_eq_left h, abs_of_nonneg (sub_nonneg.mpr h)]
+      ring
+  have hemin (a b : ℝ) : min a b = (1 / 2 : ℝ) * (a + b - |a - b|) := by
+    rcases le_total a b with h | h
+    · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]
+      ring
+    · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]
+      ring
+  exact ⟨by simpa only [hemax] using ((hf.add hg).add hab).const_smul (1 / 2 : ℝ),
+    by simpa only [hemin] using ((hf.add hg).sub hab).const_smul (1 / 2 : ℝ)⟩
+
+/-- 13.4.1. In a connected space the only clopen sets are empty and universal. -/
+theorem connected_clopen_trivial {A : Type*} [TopologicalSpace A] [ConnectedSpace A]
+    (s : Set A) : IsClopen s ↔ s = ∅ ∨ s = univ :=
+  isClopen_iff
+
+/-- 13.4.1 and 13.4.3. A relative separation by two open sets is trivial on a
+preconnected subset. -/
+theorem preconnected_iff_no_relative_separation {A : Type*} [TopologicalSpace A] (s : Set A) :
+    IsPreconnected s ↔
+      ∀ u v, IsOpen u → IsOpen v → s ⊆ u ∪ v → s ∩ (u ∩ v) = ∅ → s ⊆ u ∨ s ⊆ v :=
+  isPreconnected_iff_subset_of_disjoint
+
+
+/-- Exercise 13.2.8. The sum metric on a product induces the product topology. -/
+theorem sum_metric_product :
+    (∀ a b : WithLp 1 (X × Y), dist a b = dist a.fst b.fst + dist a.snd b.snd) ∧
+      Continuous (WithLp.equiv 1 (X × Y)) ∧ Continuous (WithLp.equiv 1 (X × Y)).symm := by
+  refine ⟨fun a b => ?_, WithLp.prod_continuous_equiv _ _ _, WithLp.prod_continuous_equiv_symm _ _ _⟩
+  simpa using WithLp.prod_dist_eq_add (p := 1) (by simp) a b
+
+/-- Exercise 13.3.6. Even positive nonvanishing denominators do not in
+general preserve uniform continuity under division. -/
+theorem reciprocal_not_uniform_on_positive_reals :
+    ¬ UniformContinuousOn (fun x : ℝ => 1 / x) (Ioi 0) := by
+  intro h
+  obtain ⟨δ, hδ, hbound⟩ := Metric.uniformContinuousOn_iff.mp h 1 zero_lt_one
+  let x := min (δ / 2) (1 / 4 : ℝ)
+  have hx : 0 < x := lt_min (half_pos hδ) (by norm_num)
+  have hsmall : x ≤ 1 / 4 := min_le_right _ _
+  have hxδ : x < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
+  have hdist : dist (2 * x) x < δ := by
+    rwa [Real.dist_eq, show 2 * x - x = x by ring, abs_of_pos hx]
+  have hi := hbound (2 * x) (by exact mul_pos (by norm_num) hx) x hx hdist
+  rw [dist_comm, Real.dist_eq, show 1 / x - 1 / (2 * x) = 1 / (2 * x) by
+    field_simp [hx.ne']; ring, abs_of_pos (by positivity)] at hi
+  have hh := (div_lt_iff₀ (show 0 < 2 * x by positivity)).mp hi
+  linarith
 
 end AnalysisII.Chapter13
