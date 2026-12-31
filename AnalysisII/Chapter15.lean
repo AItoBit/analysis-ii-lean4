@@ -1,3 +1,8 @@
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Data.Real.Pi.Leibniz
+import Mathlib.Data.Real.Pi.Bounds
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -507,5 +512,74 @@ theorem principal_tangent_calculus :
     simpa only [one_div, ← he, inv_inv] using Real.hasDerivAt_tan_of_mem_Ioo hx
   · intro y
     exact ⟨Real.arctan_mem_Ioo y, Real.tan_arctan y, Real.hasDerivAt_arctan y⟩
+
+
+/-- Exercise 15.5.7. A positive solution of the exponential differential equation
+is a positive multiple of exp. Differentiability suffices. -/
+theorem positive_exponential_ode {f : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f x) x)
+    (hpos : 0 < f 0) : ∃ C > 0, ∀ x, f x = C * Real.exp x := by
+  let g := fun x => f x * Real.exp (-x)
+  have hg (x : ℝ) : HasDerivAt g 0 x := by
+    have he := (Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_id x).neg
+    convert (hf x).mul he using 1
+    simp only [id_eq, mul_neg, mul_one, Function.comp_apply]
+    ring
+  refine ⟨f 0, hpos, fun x => ?_⟩
+  have hh : g x = g 0 := is_const_of_deriv_eq_zero
+    (fun y => (hg y).differentiableAt) (fun y => (hg y).deriv) x 0
+  change f x * Real.exp (-x) = f 0 * Real.exp (-(0 : ℝ)) at hh
+  rw [neg_zero, Real.exp_zero, mul_one, Real.exp_neg, ← div_eq_mul_inv] at hh
+  exact (div_eq_iff (Real.exp_pos x).ne').mp hh
+
+/-- Exercise 15.7.9. The arctangent series converges absolutely for |x| < 1. -/
+theorem arctangent_power_series {x : ℝ} (hx : |x| < 1) :
+    HasSum (fun n : ℕ => (-1 : ℝ) ^ n * x ^ (2 * n + 1) / (2 * n + 1)) (Real.arctan x) := by
+  simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat] using
+    Real.hasSum_arctan (show ‖x‖ < 1 by simpa only [Real.norm_eq_abs] using hx)
+
+/-- Exercise 15.7.9. Leibniz's endpoint series, with ordinary partial sums,
+and the two numerical bounds on π. -/
+theorem leibniz_series_and_pi_bounds :
+    Tendsto (fun N => ∑ n ∈ Finset.range N, 4 * ((-1 : ℝ) ^ n / (2 * n + 1))) atTop (𝓝 Real.pi) ∧
+      4 - 4 / 3 < Real.pi ∧ Real.pi < 4 := by
+  refine ⟨?_, ?_, Real.pi_lt_four⟩
+  · have h := Real.tendsto_sum_pi_div_four.const_mul (4 : ℝ)
+    have he : (4 : ℝ) * (Real.pi / 4) = Real.pi := by ring
+    simpa only [Finset.mul_sum, he] using h
+  · linarith [Real.pi_gt_three]
+
+
+/-- Exercise 15.5.4. The glued exponential is smooth and flat at zero,
+but has no convergent power series there. -/
+theorem smooth_flat_exponential_not_analytic :
+    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) expNegInvGlue ∧ (∀ n : ℕ, iteratedDeriv n expNegInvGlue 0 = 0) ∧
+      ¬ AnalyticAt ℝ expNegInvGlue 0 := by
+  have hs : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) expNegInvGlue := expNegInvGlue.contDiff
+  have hn (n : ℕ) {x : ℝ} (hx : x < 0) : iteratedDeriv n expNegInvGlue x = 0 := by
+    induction n generalizing x with
+    | zero => simpa only [iteratedDeriv_zero] using expNegInvGlue.zero_of_nonpos hx.le
+    | succ n ih =>
+      have he : iteratedDeriv n expNegInvGlue =ᶠ[𝓝 x] fun _ => (0 : ℝ) :=
+        (eventually_lt_nhds hx).mono fun _ hy => ih hy
+      rw [iteratedDeriv_succ, he.deriv_eq, deriv_const]
+  refine ⟨hs, fun n => ?_, fun ha => ?_⟩
+  · have hc : Continuous (iteratedDeriv n expNegInvGlue) :=
+      (contDiff_iff_iteratedDeriv.mp hs).1 n le_top
+    have hclosed : IsClosed {x | iteratedDeriv n expNegInvGlue x = 0} :=
+      isClosed_eq hc continuous_const
+    have hsub : Set.Iio (0 : ℝ) ⊆ {x | iteratedDeriv n expNegInvGlue x = 0} := fun _ hx => hn n hx
+    have hzero : (0 : ℝ) ∈ closure (Set.Iio (0 : ℝ)) := by
+      rw [closure_Iio]
+      exact (show (0 : ℝ) ≤ 0 from le_rfl)
+    exact closure_minimal hsub hclosed hzero
+  · have hleft : 𝓝[<] (0 : ℝ) ≤ 𝓝[≠] (0 : ℝ) :=
+      nhdsWithin_mono _ fun _ hx => hx.ne
+    have hz : ∀ᶠ x in 𝓝[<] (0 : ℝ), expNegInvGlue x = 0 :=
+      eventually_nhdsWithin_of_forall fun _ hx => expNegInvGlue.zero_of_nonpos hx.le
+    have hzero := ha.frequently_zero_iff_eventually_zero.mp (hz.frequently.filter_mono hleft)
+    have hpos : ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < expNegInvGlue x :=
+      eventually_nhdsWithin_of_forall fun _ hx => expNegInvGlue.pos_of_pos hx
+    obtain ⟨x, hzx, hpx⟩ := ((hzero.filter_mono nhdsWithin_le_nhds).and hpos).exists
+    exact hpx.ne' hzx
 
 end AnalysisII.Chapter15
