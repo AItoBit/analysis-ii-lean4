@@ -1,3 +1,4 @@
+import AnalysisII.Chapter12.Examples
 import AnalysisII.Chapter12.MetricAxioms
 import AnalysisII.Chapter12.SequenceSpaces
 import AnalysisII.Chapter12.Completion

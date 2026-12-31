@@ -33,14 +33,27 @@ Source: Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, printed pages 3
 | 12.5.6–10 | `nested_compacts_nonempty`, the results for 12.5.10 above, `unit_vectors_closed_bounded_not_compact`, `compact_iff_every_seq_has_limit_point`, `totally_bounded_compact_criteria` |
 | 12.5.11–15 | `compact_iff_finite_subcover`, completeness of `DiscreteMetric`, `discrete_compact_iff_finite`, `compact_rectangle`, `compact_has_closest_point`, `compact_finite_intersection`, `finite_intersection_noncompact_counterexample` |
 
+## Additional examples and exact metric formulations
+
+| Source | Lean declarations |
+| --- | --- |
+| 12.1.13 | `graph_shortest_walk_metric` |
+| 12.1.16–17 | `tendsto_delete_prefix`, `reciprocal_diagonal_converges`, `reciprocal_diagonal_discrete_not_convergent` |
+| 12.2.2, 12.2.7–8 | `discrete_ball_one`, `discrete_ball_gt_one`, `half_open_interval_parts`, `discrete_set_parts` |
+| 12.3.2 | `half_open_interval_relative_closed` |
+| 12.4.8, 12.4.11 | `irrational_rational_cauchy`, `pi_rational_cauchy` |
+| Exercises 12.5.10 and 12.5.13 | `totally_bounded_iff_finite_ball_cover`, `compact_euclidean_rectangle` |
+
 ## Conventions and remaining details
 
 - Sequences start at zero. Subsets of metric spaces carry Mathlib's inherited metric.
 - The compactness and completeness equivalences connect Mathlib's filter and open-cover definitions to the sequential definitions in the source.
 - Exercise 12.4.8 constructs the quotient of Cauchy representatives under vanishing termwise distance. The quotient distance agrees with the limit of termwise distances. The proof equips the quotient with a complete metric by identifying it isometrically with Mathlib's completion.
-- The rectangle in Exercise 12.5.13 uses the usual product topology, with the max metric on pairs.
-- Informal motivating examples, including spherical geodesics and shortest paths, and some illustrative computations and remarks do not yet have dedicated declarations.
+- Exercise 12.5.13 is stated both for the max-metric product and for the Euclidean metric on two coordinates.
+- The shortest-walk example uses a connected undirected graph. The spherical intrinsic distance, the exact decimal truncation sequence for π, the horizontal segment in Example 12.3.1, and some illustrative computations and remarks remain open.
 
 ## Quokka
 
 The chapter PDF was extracted into 123 entries and submitted for statement and proof generation. The [Quokka job](https://quokka.reaslab.io/projects/38badbf3-206e-56c1-81bb-b12d1ad3cc43) is separate from the locally elaborated proofs. Generated artifacts require comparison with the source and a Lean build before inclusion.
+
+The five sections were also submitted separately as Markdown to bypass the PDF OCR stage. This is an extraction retry.
