@@ -18,6 +18,8 @@ The follow-up proves the extension criterion in Proposition 14.1.5(d) with agree
 
 ## Scope still open
 
-Unfinished parts include the extended-real sequence comparison, the shifted-function and geometric-series examples, the counterexample for integration under pointwise convergence and a bundled metric on arbitrary bounded functions. Also open are termwise integration of series in 14.6.2, construction of the uniform limit of antiderivatives from one anchor in 14.7.1 and its series corollary, and the zero extension, approximate identity, convolution estimates, and moment exercise in 14.8.
+Unfinished parts include the extended-real sequence comparison, the geometric-series examples, the counterexample for integration under pointwise convergence and a bundled metric on arbitrary bounded functions. Also open are construction of the uniform limit of antiderivatives from one anchor in 14.7.1 and its series corollary, and the zero extension, approximate identity, convolution estimates, and moment exercise in 14.8.
 
 The value at the base point in 14.1.5(d) matters. The unpunctured limit in 14.1.5(a) forces agreement with the function value whenever the point belongs to the domain. Continuity of a modified function with a replacement value does not impose that agreement by itself.
+
+Exercise 14.2.1 gives both translation criteria. Corollary 14.6.2 and Exercise 14.6.1 give termwise Riemann integration for uniformly convergent partial sums on a box.

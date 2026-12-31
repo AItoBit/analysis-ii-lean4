@@ -505,4 +505,70 @@ theorem uniformly_bounded_products {X : Type*} {s : Set X}
       rw [show M * δ + δ * M = δ * (2 * M) by ring]
       exact div_mul_cancel₀ _ (mul_pos two_pos hM).ne'
 
+
+/-- Corollary 14.6.2 and Exercise 14.6.1. A uniformly convergent series of
+Riemann-integrable terms can be integrated term by term. The sums on the
+integral side are taken in natural index order. -/
+theorem riemann_integral_uniform_series {ι : Type*} [Fintype ι] (I : BoxIntegral.Box ι)
+    {F : ℕ → (ι → ℝ) → ℝ} {f : (ι → ℝ) → ℝ}
+    (hu : TendstoUniformlyOn (fun N x => ∑ n ∈ Finset.range N, F n x) f atTop I.Icc)
+    (hF : ∀ n, BoxIntegral.Integrable I BoxIntegral.IntegrationParams.Riemann
+      (F n) BoxIntegral.BoxAdditiveMap.volume) :
+    BoxIntegral.Integrable I BoxIntegral.IntegrationParams.Riemann f BoxIntegral.BoxAdditiveMap.volume ∧
+    Tendsto (fun N => ∑ n ∈ Finset.range N,
+      BoxIntegral.integral I BoxIntegral.IntegrationParams.Riemann (F n) BoxIntegral.BoxAdditiveMap.volume)
+      atTop (𝓝 (BoxIntegral.integral I BoxIntegral.IntegrationParams.Riemann f
+        BoxIntegral.BoxAdditiveMap.volume)) := by
+  have hh (N : ℕ) := BoxIntegral.HasIntegral.sum (s := Finset.range N)
+    (fun n _ => (hF n).hasIntegral)
+  obtain ⟨hi, ht⟩ := riemann_integrable_uniform_limit I hu (fun N => (hh N).integrable)
+  exact ⟨hi, ht.congr fun N => (hh N).integral_eq⟩
+
+/-- Exercise 14.2.1(a). Small translations recover continuity from the
+pointwise limits of every sequence of translations. -/
+theorem continuous_iff_translations_pointwise {Y : Type*} [MetricSpace Y] {f : ℝ → Y} :
+    Continuous f ↔ ∀ u : ℕ → ℝ, Tendsto u atTop (𝓝 0) →
+      ∀ x, Tendsto (fun n => f (x - u n)) atTop (𝓝 (f x)) := by
+  constructor
+  · intro hf u hu x
+    exact (hf.tendsto x).comp (by simpa only [sub_zero] using tendsto_const_nhds.sub hu)
+  · intro h
+    apply continuous_iff_seqContinuous.mpr
+    intro u x hu
+    have hz : Tendsto (fun n => x - u n) atTop (𝓝 0) := by
+      simpa only [sub_self] using (tendsto_const_nhds (x := x)).sub hu
+    simpa only [sub_sub_cancel] using h _ hz x
+
+/-- Exercise 14.2.1(b). Small translations recover uniform continuity
+from the uniform limits of every sequence of translations. -/
+theorem uniformContinuous_iff_translations_uniform {Y : Type*} [MetricSpace Y] {f : ℝ → Y} :
+    UniformContinuous f ↔ ∀ u : ℕ → ℝ, Tendsto u atTop (𝓝 0) →
+      TendstoUniformly (fun n x => f (x - u n)) f atTop := by
+  constructor
+  · intro h u hu
+    rw [← tendstoUniformlyOn_univ, uniform_convergence_iff_common_index]
+    intro ε hε
+    obtain ⟨δ, hδ, hd⟩ := Metric.uniformContinuous_iff.mp h ε hε
+    obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hu δ hδ
+    refine ⟨N, fun n hn x _ => hd ?_⟩
+    simpa only [Real.dist_eq, sub_sub_cancel_left, abs_neg, sub_zero] using hN n hn
+  · intro h
+    by_contra hn
+    rw [Metric.uniformContinuous_iff] at hn
+    push_neg at hn
+    obtain ⟨ε, hε, hbad⟩ := hn
+    have hw (n : ℕ) : ∃ a b : ℝ, dist a b < 1 / ((n : ℝ) + 1) ∧ ε ≤ dist (f a) (f b) :=
+      hbad _ (by positivity)
+    choose a b hab hbad' using hw
+    have hrad := tendsto_one_div_add_atTop_nhds_zero_nat
+    have hu : Tendsto (fun n => b n - a n) atTop (𝓝 0) := by
+      apply tendsto_iff_dist_tendsto_zero.mpr
+      refine squeeze_zero (fun _ => dist_nonneg) (fun n => ?_) hrad
+      simpa only [Real.dist_eq, sub_zero, abs_sub_comm] using (hab n).le
+    obtain ⟨N, hN⟩ := uniform_convergence_iff_common_index.mp
+      (tendstoUniformlyOn_univ.mpr (h _ hu)) ε hε
+    have hi := hN N le_rfl (b N) (Set.mem_univ _)
+    rw [sub_sub_cancel] at hi
+    exact (not_lt_of_ge (hbad' N)) hi
+
 end AnalysisII.Chapter14
