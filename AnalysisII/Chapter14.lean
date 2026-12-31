@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Ring
 import Mathlib.Analysis.NormedSpace.FunctionSeries
 import Mathlib.Analysis.BoxIntegral.Partition.Measure
 import Mathlib.Analysis.BoxIntegral.Basic
@@ -465,5 +466,43 @@ theorem unit_interval_powers_not_uniform :
     norm_num
   have he := within_limit_unique ha hlim unit_interval_powers_iterated_limits.2
   exact one_ne_zero he
+
+
+/-- Exercise 14.3.8. Products converge uniformly when both sequences are
+uniformly bounded and converge uniformly. -/
+theorem uniformly_bounded_products {X : Type*} {s : Set X}
+    {F G : ℕ → X → ℝ} {f g : X → ℝ} {M : ℝ} (hM : 0 < M)
+    (hF : TendstoUniformlyOn F f atTop s) (hG : TendstoUniformlyOn G g atTop s)
+    (hbound : ∀ n x, x ∈ s → |F n x| ≤ M ∧ |G n x| ≤ M) :
+    TendstoUniformlyOn (fun n x => F n x * G n x) (fun x => f x * g x) atTop s := by
+  have hg (x : X) (hx : x ∈ s) : |g x| ≤ M :=
+    le_of_tendsto (continuous_abs.continuousAt.tendsto.comp (hG.tendsto_at hx))
+      (Eventually.of_forall fun n => (hbound n x hx).2)
+  rw [uniform_convergence_iff_common_index]
+  intro ε hε
+  let δ := ε / (2 * M)
+  have hδ : 0 < δ := div_pos hε (mul_pos two_pos hM)
+  obtain ⟨N, hN⟩ := uniform_convergence_iff_common_index.mp hF δ hδ
+  obtain ⟨P, hP⟩ := uniform_convergence_iff_common_index.mp hG δ hδ
+  refine ⟨max N P, fun n hn x hx => ?_⟩
+  have hfn := hN n ((le_max_left N P).trans hn) x hx
+  have hgn := hP n ((le_max_right N P).trans hn) x hx
+  rw [Real.dist_eq] at hfn hgn ⊢
+  calc
+    |F n x * G n x - f x * g x| =
+        |F n x * (G n x - g x) + (F n x - f x) * g x| := by
+      congr 1
+      ring
+    _ ≤ |F n x * (G n x - g x)| + |(F n x - f x) * g x| := abs_add_le _ _
+    _ ≤ M * |G n x - g x| + |F n x - f x| * M := by
+      rw [abs_mul, abs_mul]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right (hbound n x hx).1 (abs_nonneg _))
+        (mul_le_mul_of_nonneg_left (hg x hx) (abs_nonneg _))
+    _ < M * δ + δ * M :=
+      add_lt_add (mul_lt_mul_of_pos_left hgn hM) (mul_lt_mul_of_pos_right hfn hM)
+    _ = ε := by
+      rw [show M * δ + δ * M = δ * (2 * M) by ring]
+      exact div_mul_cancel₀ _ (mul_pos two_pos hM).ne'
 
 end AnalysisII.Chapter14
