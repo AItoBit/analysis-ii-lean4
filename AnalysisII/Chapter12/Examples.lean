@@ -203,4 +203,31 @@ theorem pi_decimal_truncation_cauchy_no_rational_limit :
   · rintro ⟨q, hq⟩
     exact irrational_pi ⟨q, tendsto_nhds_unique ((hcast.continuous.tendsto q).comp hq) ht⟩
 
+
+/-- Example 12.3.1. The horizontal segment is open in the horizontal axis
+with its inherited Euclidean metric, while it fails to be open in the plane. -/
+theorem horizontal_segment_relative_open :
+    let axis := {v : EuclideanSpace ℝ (Fin 2) | v 1 = 0}
+    let segment := {v : EuclideanSpace ℝ (Fin 2) | v 0 ∈ Ioo (-1 : ℝ) 1 ∧ v 1 = 0}
+    IsOpen ((Subtype.val : axis → EuclideanSpace ℝ (Fin 2)) ⁻¹' segment) ∧ ¬ IsOpen segment := by
+  dsimp only
+  constructor
+  · have hc : Continuous (fun v : {v : EuclideanSpace ℝ (Fin 2) | v 1 = 0} =>
+        v.val 0) := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous.comp continuous_subtype_val
+    convert isOpen_Ioo.preimage (f := fun v : {v : EuclideanSpace ℝ (Fin 2) | v 1 = 0} =>
+      v.val 0) hc using 1
+    ext v
+    exact ⟨And.left, fun h => ⟨h, v.property⟩⟩
+  · intro h
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp h (0 : EuclideanSpace ℝ (Fin 2))
+      (by change ((0 : ℝ) ∈ Ioo (-1 : ℝ) 1 ∧ (0 : ℝ) = 0); norm_num)
+    let v := EuclideanSpace.single (1 : Fin 2) (r / 2)
+    have hv : v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) r := by
+      rw [Metric.mem_ball, dist_zero_right, EuclideanSpace.norm_single, Real.norm_eq_abs,
+        abs_of_pos (half_pos hr)]
+      exact half_lt_self hr
+    have hzero := (hball hv).2
+    have he : r / 2 = 0 := by simpa [v] using hzero
+    exact (half_pos hr).ne' he
+
 end AnalysisII.Chapter12
