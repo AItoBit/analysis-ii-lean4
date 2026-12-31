@@ -8,7 +8,7 @@ The numbering follows Terence Tao, *Analysis II*, Hindustan Book Agency, 2006, p
 | 19.2.1–2, 19.2.6 | Pointwise order and the lower integral as a supremum, zero criterion, scaling, order, almost-everywhere congruence, and restriction. |
 | 19.2.9–11, 19.2.13–15 | Monotone convergence, addition, exchanging the integral with a countable nonnegative sum, Fatou, almost-everywhere finiteness, and first Borel–Cantelli. |
 | 19.3.1–4 | Absolute integrability, signed parts, scaling, addition, monotonicity and congruence, and dominated convergence. |
-| 19.3.5–6 | Integrability under pointwise upper and lower integrable brackets with arbitrarily small integral gaps. The proof uses measurable bounding sequences, a null difference, and almost-everywhere congruence. A separate definition and equivalence in terms of extrema of the sets of all majorant and minorant integral values remain open. |
+| 19.3.5–6 | Integrability under pointwise upper and lower integrable brackets with arbitrarily small integral gaps. The proof uses measurable bounding sequences, a null difference, and almost-everywhere congruence. The upper and lower extrema are now defined in the extended reals. They agree for measurable integrable functions, and a common finite value implies integrability and identifies the integral. |
 | 19.4.1 | Comparison in the step-function bracket formulation. The finite fiber sum and squeeze implication are proved for interval-restricted measure. The explicit reduction from the textbook’s partition-based Riemann definition to these hypotheses remains open. |
 | 19.5.1 | Fubini with both almost-everywhere integrable section families and both iterated integrals, plus Tonelli for nonnegative functions. |
 
